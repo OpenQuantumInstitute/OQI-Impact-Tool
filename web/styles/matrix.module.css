@@ -1,0 +1,1001 @@
+
+.container {
+  padding: 2rem;
+  font-family: 'Segoe UI', sans-serif;
+  background-color:  #f9f9f9;
+  min-height: 100vh;
+
+   font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+}
+
+
+
+/* .instructions {
+  background-color: #eeeeee95;
+  border-left: 5px solid #111730;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  font-size: 16px;
+  line-height: 1.6;
+  border-radius: 0;
+  font-family: 'Open Sans', sans-serif;
+
+} */
+
+.instructions h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 1rem;
+   font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+}
+
+
+.matrixTable {
+  border-collapse: collapse;
+  background-color: white;
+  table-layout: fixed;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 500px;
+}
+
+.matrixTable th,
+.matrixTable td {
+  border: 1.5px solid #3a3a3a23;
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 12px;
+
+
+  width: var(--matrix-cell-size) !important;
+  height: var(--matrix-cell-size) !important;
+}
+
+
+
+.headerCell {
+  background-color: #dadce76d;
+  font-weight: bold;
+  font-size: 12px;
+  padding: 6px;
+  text-align: center;
+}
+
+
+.inputCell {
+  width: 40px;
+  height: 24px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  background: transparent;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  padding: 1px;
+}
+.inputCell:disabled {
+  background-color: #9f9f9f;
+  border: none;
+  color: #999;
+  cursor: not-allowed;
+}
+
+
+
+.legendWrapper {
+  background-color: #ffffff;
+  border: 1px solid #ccc;
+  padding: 1rem 1.25rem;
+  min-width: 200px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.legendWrapper h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.legendBox {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.legendBox li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.legendBox span {
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  display: inline-block;
+  border: 1px solid #000;
+}
+
+/* 🔹 Buttons */
+.buttonPrimary {
+  background-color: #0b1437;
+  color: white;
+  font-weight: 60;
+  padding: 0.6rem 1.4rem;
+  border-radius: 9999px;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.buttonPrimary:hover {
+  background-color: #111d47;
+}
+
+
+.bottomLeft {
+  position: fixed;
+  bottom: 2rem;
+  left: 2rem;
+  z-index: 1000;
+}
+
+.bottomRight {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  display: flex;
+  gap: 1rem;
+  z-index: 1000;
+}
+
+
+
+.flexRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
+  flex-wrap: nowrap;  
+  justify-content: flex-start;
+}
+
+.bottomButtonRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3rem;
+  padding: 0 2rem;
+  flex-wrap: wrap;
+}
+
+.leftButtons {
+  display: flex;
+  gap: 1rem;
+}
+
+.rightButtons {
+  display: flex;
+  gap: 1rem;
+}
+
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modalContent {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  width: 400px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+
+
+
+.modalContent h3 {
+  font-size: 18px;
+  margin-bottom: 1rem;
+}
+
+.modalContent label {
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.modalContent select,
+.modalContent textarea {
+  margin-bottom: 1rem;
+  font-size: 12px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modalContent textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.modalContent .modalButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+
+
+.modalContent .modalButtons button:first-child {
+  background-color: #ccc;
+}
+
+.modalContent .modalButtons button {
+  @apply bg-gray-200 text-black font-medium px-4 py-2 rounded-md transition;
+}
+
+.modalContent .modalButtons button:last-child {
+  all: unset;
+}
+.sectionTitle {
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #0c0c2c; 
+  margin-bottom: 0.2rem; 
+}
+
+.note {
+  font-weight: normal;
+  font-size: 0.9rem;
+  color: #525252;
+  margin-top: 0; 
+  margin-bottom: 0.8rem;
+  line-height: 1.3; 
+}
+.tooltip {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+}
+
+.tooltipText {
+  visibility: hidden;
+  width: 260px;
+  background-color: #1a1f36;
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  position: absolute;
+  z-index: 1000;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+  white-space: normal;
+  top: 125%;
+}
+
+.tooltip:hover .tooltipText {
+  visibility: visible;
+  opacity: 1;
+}
+
+.modalBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalContent {
+  background: #fff;
+  padding: 2rem 2.5rem;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  position: relative;
+   font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+}
+
+.modalTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111730;
+  margin-bottom: 0.25rem;
+}
+
+.modalDescription {
+  font-size: 0.95rem;
+  color: #555;
+  /* font-style: italic; */
+  margin-bottom: 1.25rem;
+}
+
+.modalInput {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  resize: vertical;
+  transition: all 0.2s ease;
+  appearance: none;
+}
+
+.modalInput:focus {
+  border-color: #111730;
+  box-shadow: 0 0 0 2px rgba(17, 23, 48, 0.1);
+  outline: none;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 1rem;
+}
+
+.iconButton {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #111730;
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+}
+.matrixTable td:not([style*="pointer-events: none"])::after {
+  content: "Click to edit";
+  opacity: 0;
+  position: absolute;
+  background: #111730;
+  color: white;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  bottom: 105%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.matrixTable td:not([style*="pointer-events: none"]):hover::after {
+  opacity: 1;
+}
+
+
+
+
+
+.instructionsWrapper {
+  margin-bottom: 1.75rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #dadce76d;
+  overflow: hidden;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+}
+
+.instructionsHeader {
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f1f5f9b6;
+ 
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.instructionsHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.instructionsTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.instructionsSubtitle {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.instructionsChevron {
+  font-size: 1.1rem;
+  color: #111730;
+}
+
+.instructions {
+  padding: 1rem 1.25rem 1.1rem;
+  background-color: #ffffff;
+  border-top: 1px solid #dadce76d;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #525252;
+}
+
+.instructions ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.instructions li {
+  margin-bottom: 0.35rem;
+}
+
+.instructions a {
+  color: #525252;
+  text-decoration: underline;
+}
+
+.noUnderline {
+  text-decoration: none !important;
+  color: inherit;
+}
+
+
+.matrixTable td:not([style*="pointer-events: none"]) {
+  cursor: pointer !important;
+}
+
+.hoverPopup {
+  position: absolute;
+  background: #111730;       
+  color: white;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  width: 340px;
+  z-index: 9999;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  line-height: 1.4;
+  pointer-events: none;
+  display: none;
+}
+
+
+.hoverPopup h4 {
+  margin: 0 0 0.3rem 0;
+  color: #fbbf24;             
+  font-size: 1rem;
+}
+
+
+.showPopup {
+  display: block !important;
+}
+
+.hoverPopup {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #111730;
+  color: white;
+  padding: 1.2rem 1.5rem;
+  border-radius: 16px;
+  width: 360px;
+  max-height: 70vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+  display: none;
+  line-height: 1.45;
+}
+
+
+.showPopup {
+  display: block !important;
+}
+
+
+.accordionWrapper {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #dadce76d;
+  overflow: hidden;
+}
+
+.accordionHeader {
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #dadce76d;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.accordionHeaderText {
+  display: flex;
+  flex-direction: column;
+}
+
+.accordionTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.accordionChevron {
+  font-size: 1.1rem;
+  color: #111730;
+}
+
+.accordionContent {
+  padding: 1rem 1.25rem;
+  background-color: #ffffff;
+  border-top: 1px solid #dadce76d;
+}
+
+
+.statRow {
+  margin-bottom: 1rem;
+}
+
+.statLabel {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #111730;
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.statValue {
+  float: right;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.progressBar {
+  width: 100%;
+  background: #dadce76d;
+  height: 6px;
+  border-radius: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 6px;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+
+
+.scaleList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.scaleList li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  color: #111730;
+}
+
+.scaleList li span {
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  display: inline-block;
+  border-radius: 3px;
+  border: 1px solid #2222;
+}
+
+.rightPanel {
+  width: 200px !important;
+  gap: 0.8rem !important;
+}
+
+
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+
+.cardHeader {
+  width: 100%;
+  background: #f1f5f9;
+  border: none;
+  padding: 0.9rem 1rem;
+  font-weight: 600;
+  color: #111730;
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+
+.cardContent {
+  padding: 1rem;
+}
+
+
+
+.statsCard {
+  background: #ffffff;      
+  border: 1px solid #ccc;   
+  border-radius: 0px !important;  
+  margin-top: 1rem;
+  width: 260px;
+  overflow: hidden;
+  box-shadow: none;         
+}
+
+.statsHeader {
+  padding: 0.9rem 1rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #d7dce0;
+  border-radius: 0 !important;   
+  box-shadow: none !important;
+}
+
+.statsIcon {
+  font-size: 1.1rem;
+}
+
+.statsTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.statsContent {
+  padding: 1rem;
+}
+
+
+.statsAccordion {
+  width: 260px;
+  
+   border-radius: 0px !important;     
+  background: #ffffff !important;   
+  border: 1px solid #ccc !important; 
+  box-shadow: none !important;       
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+}
+
+.statsAccordionHeader {
+  width: 100%;
+  background: #ffffff;
+  padding: 0.9rem 1rem;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.statsAccordionHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statsIcon {
+  font-size: 1.2rem;
+}
+
+.statsTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.statsChevron {
+  font-size: 0.9rem !important;
+  color: #111730;
+}
+
+.statsAccordionContent {
+  background: #ffffff;
+  padding: 1rem 1.2rem;
+  border-top: 1px solid #d7dce0;
+}
+
+
+.statRow {
+  margin-bottom: 1.4rem;
+}
+
+.statLabel {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #111730;
+  margin-bottom: 0.2rem;
+  display: block;
+}
+
+.statValue {
+  float: right;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.progressBar {
+  width: 100%;
+  background: #e5e7eb;
+  height: 7px;
+  border-radius: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 7px;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.rightPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  width: 260px;
+}
+
+
+
+.scaleBox {
+  border: 1px solid #ccc;
+  background: #ffffff;
+  border-radius: 0px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.scaleHeader {
+  width: 100%;
+  background: #f1f5f9;
+   padding: 0.5rem 0.7rem !important;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.scaleHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scaleTitle {
+  font-size: 0.85rem !important;
+  font-weight: 600;
+  color: #111730;
+}
+
+.scaleContent {
+  background: #ffffff;
+   padding: 0.6rem 0.8rem !important;
+  border-top: 1px solid #d7dce0;
+  
+}
+.statsChevron,
+.scaleChevron {
+  font-size: 0.9rem !important;
+}
+
+.legendBox {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.legendBox li {
+  display: flex;
+  align-items: center;
+  /* margin-bottom: 10px; */
+  /* font-size: 0.95rem; */
+  color: #111730;
+    margin-bottom: 6px;
+  font-size: 0.8rem !important;
+}
+
+.legendBox li span {
+  
+
+  display: inline-block;
+  border: 1px solid #2222;
+    width: 10px !important;
+  height: 10px !important;
+  margin-right: 6px !important;
+  border-radius: 2px !important;
+}
+
+
+
+
+.statsAccordion {
+  border: 1px solid #ccc;
+  background: #ffffff;
+  border-radius: 0px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.statsAccordionHeader {
+  width: 100%;
+  background: #f1f5f9;
+  
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.8rem !important;
+}
+
+.statsAccordionHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statsIcon {
+  font-size: 1.2rem;
+}
+
+.statsTitle {
+  font-size: 0.85rem !important;
+  font-weight: 600;
+  color: #111730;
+}
+
+.statsChevron {
+  font-size: 1.2rem;
+  color: #111730;
+}
+
+.statsAccordionContent {
+  background: #ffffff;
+  
+  border-top: 1px solid #d7dce0;
+  padding: 0.6rem 0.8rem !important;
+}
+
+.statRow {
+  margin-bottom: 0.8rem !important;
+}
+
+.statLabel {
+  font-size: 0.8rem !important;
+  font-weight: 500;
+  color: #111730;
+  display: block;
+}
+
+.statValue {
+  float: right;
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  color: #111730;
+}
+
+.progressBar {
+  width: 100%;
+  background: #e5e7eb;
+  
+  border-radius: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  height: 5px !important;
+}
+
+.progressFill {
+  height: 5px !important;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+#matrix-table-wrapper {
+  flex-shrink: 1;       
+  max-width: 100%;     
+  overflow-x: auto;      
+}
+
+
+.instructionsWrapper {
+  margin-bottom: 1rem !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+  border: 1px solid #dadce76d !important;
+  padding: 0 !important;
+}
+
+
+.instructionsHeader {
+  padding: 0.5rem 0.8rem !important;
+  min-height: unset !important;
+}
+
+
+.instructionsTitle {
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+
+.instructionsSubtitle {
+  font-size: 0.7rem !important;
+  color: #64748b !important;
+  margin: 0 !important;
+}
+
+
+.instructions {
+  padding: 0.6rem 0.9rem !important;
+  font-size: 0.78rem !important;
+  line-height: 1.15 !important;
+}
+
+
+.instructions li {
+  margin-bottom: 0.25rem !important;
+  padding: 0 !important;
+}
+
+
+.instructions ol {
+  padding-left: 1rem !important;
+  margin: 0 !important;
+}

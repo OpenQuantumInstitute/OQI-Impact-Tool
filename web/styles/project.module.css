@@ -1,0 +1,953 @@
+
+
+.container {
+  padding: 2rem;
+ font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+  background-color:  #f9f9f9;
+  min-height: 100vh;
+  
+  
+
+}
+
+/* 🔹 Instructions Box */
+/* .instructions {
+  background-color: #eeeeee95;
+  border-left: 5px solid #111730;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  font-size: 16px;
+  line-height: 1.6;
+  border-radius: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+} */
+
+/* .instructions h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+} */
+
+
+.tableWrapper {
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: box-shadow 0.25s ease;
+}
+
+.tableWrapper:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12); 
+}
+
+
+.softTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  background-color: #ffffff;
+  border-radius: 12px;
+  overflow: visible;
+  font-size: 14px;
+  color: #333;
+   position: relative;
+   overflow: visible;
+}
+
+.softTable th {
+  background-color: #111730;
+  color: white;
+  padding: 12px 14px;
+  font-weight: 600;
+  font-size: 11.9px;
+  overflow: visible;
+
+  position: relative;
+}
+
+.softTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+  font-size: 13px;
+  overflow: visible;
+
+  position: relative;
+}
+
+.softTable tr:nth-child(even) {
+  background-color: #f6f4fb;
+}
+
+
+.softTable input,
+.softTable select,
+.softTable textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #fff;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.softTable button {
+  background-color: transparent;
+  border: none;
+  font-size: 15px;
+  cursor: pointer;
+  color: #333;
+  padding: 2px;
+}
+
+.softTable button:hover {
+  color: #111;
+}
+
+
+.iconButton {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #222;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+ 
+
+
+.iconButton:hover {
+  color: #000;
+}
+
+
+
+.container h3 {
+  margin: 1.5rem 0 1rem;
+  font-size: 20px;
+  color: #111730;
+  font-weight: 60;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+}
+
+
+
+.buttonRow {
+  display: flex;
+  justify-content: flex-end; 
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+
+
+.saveBtn,
+.editBtn {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 60;
+  background-color: #111730;
+  color: white;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.saveBtn:hover,
+.editBtn:hover {
+  background-color: #111d47;
+}
+
+
+.inputGroup {
+  margin-bottom: 1rem;
+}
+
+.inputGroup input,
+.inputGroup select,
+.inputGroup textarea {
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #fff;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+}
+
+
+.error {
+  color: #d32f2f;
+  font-size: 13px;
+  margin-top: 1rem;
+}
+.twoColumnSection {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 0.25rem; 
+}
+
+
+
+.twoColumnSection .tableWrapper {
+  overflow: visible;  
+  position: relative;
+  /* flex: 1; */
+  flex: 1 1 0;
+  max-width: 100%;  
+}
+.addRowButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #111730;
+  color: white;
+  font-weight: 60;
+  font-size: 14px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.addRowButton:hover {
+  background-color: #111d47;
+}
+
+.addRowButton svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+.tableActions {
+  margin: 10px 0 28px; 
+}
+.tooltipHeader {
+  position: relative;
+  cursor: help;
+  white-space: nowrap;
+  z-index: 1;
+  overflow: visible;
+}
+
+.tooltipHeader .tooltipText {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: 120%;
+  left: 80%;
+  transform: translateX(-60%);
+  width: 220px;
+  background-color: #1a1f36;
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  padding: 8px 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  line-height: 1.5;
+   z-index: 1000000 !important;
+  white-space: normal;
+  transition: opacity 0.2s ease-in-out;
+  pointer-events: none;
+}
+
+.tooltipHeader:hover .tooltipText {
+  visibility: visible;
+  opacity: 1;
+}
+
+
+.tableWrapper {
+ 
+  position: relative;          
+  overflow: visible !important;
+  padding: 0;                  
+  /* z-index: 1;   */
+}
+
+
+.tableWrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+.tableWrapper > * {
+  position: relative;
+  z-index: 1;
+}
+
+
+.softTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;        
+  background-color: #fff;
+}
+
+
+.softTable thead tr:first-child th:first-child {
+  border-top-left-radius: 12px;
+}
+.softTable thead tr:first-child th:last-child {
+  border-top-right-radius: 12px;
+}
+
+
+.softTable tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 12px;
+}
+.softTable tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 12px;
+}
+.popupEditor {
+  position: absolute;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  width: 300px;
+  z-index: 1000;
+  font-family: inherit;
+  transition: left 0.15s ease, top 0.15s ease;
+}
+
+.popupEditor textarea {
+  width: 100%;
+  height: 100px;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+}
+
+.popupActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.popupActions button {
+  background-color: #111730;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 60;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.popupActions button:hover {
+  background-color: #111d47;
+}
+
+.readonlyInput {
+  width: 100%;
+  max-width: 180px; 
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+
+  
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+
+  background-color: #fff;
+  cursor: pointer;
+
+}
+
+.horizontalDivider {
+  width: 100%;
+  border-top: 1px dashed #717070;
+  margin: 2.5rem 0;
+  opacity: 0.5;
+}
+.errorBox {
+  background-color: #ffe0e0;
+  color: #a80000;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+.sectionTitle {
+  font-weight: bold;
+  font-size: 1.4rem;
+  color: #0c0c2c; 
+  margin-bottom: 0.2rem; 
+}
+
+.note {
+  font-weight: normal;
+  font-size: 0.9rem;
+  color: #525252;
+  margin-top: 0;
+  margin-bottom: 0.8rem;
+  line-height: 1.3;
+  width: 100%; 
+  max-width: none;
+  box-sizing: border-box;
+}
+
+
+.readonlyInput::placeholder {
+  color: #999;
+  /* font-style: italic; */
+  opacity: 0.9;
+  
+}
+.sectionHeader {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.column {
+  width: 50%;
+  display: block; 
+}
+.twoColumnSection {
+  display: flex;
+  flex-wrap: nowrap; 
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.targetTooltipWrapper {
+  position: relative;
+  display: inline-block;
+  cursor: default;
+}
+
+.targetTooltipText {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  left: 110%;
+  transform: translateY(-50%);
+  background-color: #111730;
+  color: #fff;
+  text-align: left;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 220px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.2s ease-in-out;
+  white-space: normal;
+  z-index: 1000;
+}
+
+.targetTooltipWrapper:hover .targetTooltipText {
+  visibility: visible;
+  opacity: 1;
+}
+.tabHeader {
+  text-align: left;        
+  margin-bottom: 1rem;
+  padding-left: 0.5rem;     
+  font-weight: 600;
+  
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+}
+
+
+.tabList {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid #cbd5e1;
+  margin-bottom: 1rem;
+}
+
+.activeTab {
+  background: none;
+  border: none;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 3px solid #111730;
+  color: #111730;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inactiveTab {
+  background: none;
+  border: none;
+  padding: 0.75rem 1.25rem;
+  color: #64748b;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+.instructionsTabs p {
+  background: #fff;
+  padding: 1.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0 0 0.5rem 0.5rem;
+  line-height: 1.7;
+}
+.tableWrapper.indicatorMatrix {
+  width: 100%;
+  max-width: 100%;
+}
+.Title {
+  font-size: 1.15rem;             
+  font-weight: 600;            
+  color: #111730;              
+  margin-bottom: 1rem;          
+  font-family: 'BlinkMacSystemFont', sans-serif;
+}
+
+
+.instructionsWrapper {
+  margin-bottom: 1.75rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+}
+
+.instructionsHeader {
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f1f5f9b6;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.instructionsHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.instructionsTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.instructionsSubtitle {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.instructionsChevron {
+  font-size: 1.1rem;
+  color: #111730;
+}
+
+.instructions {
+  padding: 1rem 1.25rem 1.1rem;
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #525252;
+}
+
+.instructions ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.instructions li {
+  margin-bottom: 0.35rem;
+}
+
+.instructions a {
+  color: #525252;
+  text-decoration: underline;
+}
+
+.softTable td:last-child,
+.softTable th:last-child {
+  width: 1%;          
+  white-space: nowrap; 
+  text-align: center; 
+  padding: 4px 6px;    
+}
+
+.tableWrapper.indicatorMatrix {
+  width: 60rem !important;       
+  max-width: 60rem !important;
+  margin: 0 auto !important;
+}
+
+
+.tableWrapper.indicatorMatrix .softTable {
+  width: 100% !important;
+  table-layout: fixed !important;
+}
+
+.indicatorContainer {
+  width: 75rem;
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+.addCircleButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  transition: 0.2s ease;
+}
+
+.addCircleButton:hover svg path {
+  stroke: #1117309f;
+}
+
+.addCircleButton:active svg path {
+  stroke: #ffffff;
+}
+
+.menu {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #000000;
+  width: fit-content;
+  display: flex;
+  list-style: none;
+}
+
+.menu a {
+  text-decoration: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.menu .link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 36px;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.menu .link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #0a3cff;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.menu .link svg {
+  width: 14px;
+  height: 14px;
+  fill: #000000;
+  transition: all 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.menu .item {
+  position: relative;
+}
+
+.menu .item .submenu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  top: 100%;
+  border-radius: 0 0 16px 16px;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #cccccc;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition: all 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 1;
+  pointer-events: none;
+  list-style: none;
+}
+
+.menu .item:hover .submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  border-top: transparent;
+  border-color: #0a3cff;
+}
+
+.menu .item:hover .link {
+  color: #ffffff;
+  border-radius: 16px 16px 0 0;
+}
+
+.menu .item:hover .link::after {
+  transform: scaleX(1);
+  transform-origin: right;
+}
+
+.menu .item:hover .link svg {
+  fill: #ffffff;
+  transform: rotate(-180deg);
+}
+
+.submenu .submenu-item {
+  width: 100%;
+  transition: all 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.submenu .submenu-link {
+  display: block;
+  padding: 12px 24px;
+  width: 100%;
+  position: relative;
+  text-align: center;
+  transition: all 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.submenu .submenu-item:last-child .submenu-link {
+  border-bottom: none;
+}
+
+.submenu .submenu-link::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scaleX(0);
+  width: 100%;
+  height: 100%;
+  background-color: #0a3cff;
+  z-index: -1;
+  transform-origin: left;
+  transition: transform 0.48s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.submenu .submenu-link:hover:before {
+  transform: scaleX(1);
+  transform-origin: right;
+}
+
+.submenu .submenu-link:hover {
+  color: #ffffff;
+}
+
+
+.instructionsWrapper {
+  margin-bottom: 1rem !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e5e7eb !important;
+  padding: 0 !important;
+}
+
+
+.instructionsHeader {
+  padding: 0.5rem 0.8rem !important;
+  min-height: unset !important;
+}
+
+
+.instructionsTitle {
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+
+.instructionsSubtitle {
+  font-size: 0.7rem !important;
+  color: #64748b !important;
+  margin: 0 !important;
+}
+
+
+.instructions {
+  padding: 0.6rem 0.9rem !important;
+  font-size: 0.78rem !important;
+  line-height: 1.15 !important;
+}
+
+
+.instructions li {
+  margin-bottom: 0.25rem !important;
+  padding: 0 !important;
+}
+
+
+.instructions ol {
+  padding-left: 1rem !important;
+  margin: 0 !important;
+}
+@media (max-width: 900px) {
+  .container {
+    overflow-x: auto !important;
+    min-height: auto !important; 
+    padding-bottom: 6rem !important; 
+    
+  }
+}
+@media (max-width: 900px) {
+  .floating-buttons {
+    position: absolute !important;
+    right: 20px !important;
+  }
+}
+@media (max-width: 900px) {
+  .twoColumnSection {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+  }
+
+  .twoColumnSection .column {
+    min-width: 350px !important;
+    width: 350px !important;
+  }
+}
+
+.container,
+.tableWrapper,
+.softTable,
+.softTable td,
+.softTable th {
+  overflow: visible !important;
+  
+}
+
+
+.tooltipHeader {
+  position: relative;
+  overflow: visible;
+}
+
+.tooltipHeader .tooltipText {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: 120%;
+
+
+  left: 50%;
+  transform: translateX(-50%);
+
+  
+  max-width: min(260px, calc(100vw - 24px));
+  white-space: normal;
+
+  background-color: #1a1f36;
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 6px;
+
+  z-index: 999999;
+  transition: opacity 0.2s ease-in-out;
+
+
+  pointer-events: none;
+}
+
+
+.tooltipHeader:hover .tooltipText {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .container {
+    overflow: visible !important;
+    
+  }
+
+  .tableWrapper {
+    overflow-x: auto !important;
+  }
+}
+
+.container :global(.actionIconBar) {
+  z-index: 20 !important;
+}
+
+
+.tooltipHeader:hover {
+  z-index: 999999 !important;
+}
+
+.tooltipHeader {
+  position: relative;
+  z-index: 0;
+}
+
+.tooltipHeader .tooltipText {
+  z-index: 2147483647 !important; /* max-ish */
+  position: absolute;
+}
+
+.softTable thead th:first-child .tooltipText {
+  left: 0;
+  transform: none;
+}
+
+
+.softTable thead th:nth-last-child(2) .tooltipText {
+  left: auto !important;
+  right: 0 !important;
+  transform: translateX(-12px) !important;
+}

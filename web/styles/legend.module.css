@@ -1,0 +1,58 @@
+.legend {
+  
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 8px 10px;
+  background: transparent;   
+  border: 0;                 
+  box-shadow: none;
+  width: 240px;             
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.list {
+  list-style: none;          
+  margin: 0;
+  padding: 0;
+  display: grid;            
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+
+
+.list li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-right: 6px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.lineSolid,
+.lineDotted {
+  width: 18px;
+  height: 0;
+  margin-right: 6px;
+  flex: 0 0 auto;
+  border-top-width: 3px;
+  border-top-style: solid;
+  border-top-color: #0f5c2f;
+}
+
+.lineDotted {
+  border-top-style: dotted;
+}

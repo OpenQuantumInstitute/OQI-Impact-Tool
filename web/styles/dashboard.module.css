@@ -1,0 +1,773 @@
+
+
+.container {
+  padding: 2rem;
+  
+  background-color:  #f9f9f9;
+  min-height: 100vh;
+  
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+}
+.instructions {
+  background-color: #eeeeee95;
+  border-left: 5px solid #111730;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  font-size: 16px;
+  line-height: 1.6;
+  border-radius: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+}
+
+.instructions h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+}
+
+.dashboard {
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+
+}
+
+.left, .right {
+  flex: 1;
+  background-color: #fafafa;
+  padding: 1rem;
+  border-radius: 16px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.215);
+}
+
+.left h3, .right h3 {
+  background: none;              
+  color: #111730;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #111730; 
+}
+
+
+.projectBox {
+  border: 1px solid #e4e4e4;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  font-size: 0.95rem;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: box-shadow 0.25s ease;
+}
+
+.projectBox:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12); 
+}
+
+.arrow {
+  font-size: 1.2rem;
+}
+
+.right textarea,
+.right input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.95rem;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+  border: 1px solid #ddd;
+  
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+}
+.right textarea:focus,
+.right input:focus {
+  border-color: #1f1d3c;
+  box-shadow: 0 0 0 3px rgba(70, 68, 115, 0.15);
+  outline: none;
+}
+
+.right button {
+  padding: 8px 18px;
+  background-color: #111730;
+  color: white;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+  
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  transition: all 0.2s ease;
+}
+
+
+.right button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+
+.error {
+  color: red;
+  margin-top: 1rem;
+  font-size: 14px;
+}
+
+
+
+.modalButton, .deleteButton, .saveButton {
+  padding: 12px 24px;
+  background-color: #111730;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+  font-size: 15px;
+  
+}
+
+.modalButton:hover,
+.deleteButton:hover,
+.saveButton:hover {
+  background-color: #111d47;
+  transform: scale(1.03);
+} 
+.modalBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+padding-top: 60px;
+}
+
+.modalContent {
+  background: #fff;
+  padding: 1.5rem 2rem; /* reduce padding */
+  border-radius: 20px;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+  overflow-y: auto;
+  max-height: 80vh;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+  font-size: 0.6rem;
+}
+
+
+.modalInput {
+  width: 100%;
+  padding: 10px 14px;
+  margin-top: 8px;
+  margin-bottom: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  resize: vertical;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+transition: all 0.2s ease;
+}
+
+
+
+.iconActions {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 12px;
+}
+
+.iconButton {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: #000;
+  transition: color 0.2s ease;
+}
+
+.iconButton:hover {
+  color: #ff3333;
+}
+
+.iconSvg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.modalLabel {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #333;
+  text-transform: uppercase; 
+  margin-bottom: 2px; 
+  letter-spacing: 0.5px;
+}
+
+
+.modalTitle {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.modalDescription {
+  font-size: 0.95rem;
+  color: #555;
+  /* font-style: italic; */
+}
+
+.modalMemberList li {
+  background: #f5f5f5;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: #333;
+  display: inline-block;
+}
+
+
+/* .modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  margin-top: auto;
+  
+} */
+
+.modalHeaderIcons {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 12px;
+}
+
+.modalActions {
+  display: flex;
+   justify-content: flex-end;
+  align-items: center;
+  margin-top: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.modalContent {
+  position: relative; 
+}
+
+.modalText {
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.emptyState {
+  border: 2px dashed #ccc;
+  border-radius: 12px;
+  padding: 1.2rem;
+  text-align: center;
+  color: #666;
+  font-size: 0.95rem;
+  /* font-style: italic; */
+  background-color: #fdfdfd;
+  margin-bottom: 1rem;
+}
+.modalHeaderIcons {
+  top: 12px;
+  right: 16px;
+}
+
+.iconButton {
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.iconButton:hover {
+  opacity: 1;
+  color: #111730;
+}
+
+.cancelLink {
+  background: none;
+  border: none;
+  color: #111730;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.cancelLink:hover {
+  color: #333;
+}
+.secondaryButton {
+  padding: 10px 22px;
+  background-color: transparent;
+  border: 2px solid #111730;
+  color: #111730;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.secondaryButton:hover {
+  background-color: #111730;
+  color: white;
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  color: #111730;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.linkButton:hover {
+  color: #333;
+}
+
+.tableHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.createButton {
+  background-color: #3149a9;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  font-weight: 60;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.createButton:hover {
+  background-color: #2b4198;
+  color: white;
+}
+.projectTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-spacing: 0;
+  transform: translateZ(0);
+}
+
+
+.projectTable th, .projectTable td {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  background-color: white;
+   font-size: 0.85rem;
+}
+
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+}
+
+.projectLink,
+.projectLink:link,
+.projectLink:visited {
+  text-decoration: none !important; 
+  color: #111730 !important;
+}
+
+.projectLink:hover,
+.projectLink:focus {
+  text-decoration: underline !important;
+  color: #1a1a40;
+}
+
+.avatar {
+  background-color: #111730;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  border-radius: 4px;
+  padding: 4px 8px;
+  display: inline-block;
+}
+
+
+
+.actionsDropdown {
+  position: relative;
+}
+
+.actionsDropdown button {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.dropdownMenu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  z-index: 999;
+  overflow: hidden;
+  min-width: 160px;
+  padding: 4px 0;  
+  margin-top: 2px;
+}
+
+.dropdownMenu button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;               
+  font-size: 0.75rem;             
+  font-weight: 500;
+  white-space: nowrap;         
+  background: white;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+ font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+
+  transition: background 0.2s;
+}
+
+.dropdownMenu button:hover {
+  background: #f5f5f5;
+}
+
+
+.dropdownMenu button:hover {
+  background: #f9f9f9;
+}
+.projectTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  transform: translateZ(0); 
+}
+
+.projectTable th,
+.projectTable td {
+  padding: 14px 16px;
+  text-align: left;
+  background-color: white; 
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.projectTable td ul {
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+   font-size: 0.85rem;
+}
+
+.projectTable td ul li {
+  margin-bottom: 2px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.tableWrapper {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+
+
+.projectTable {
+  border-collapse: collapse;
+  width: 100%;
+  position: relative;
+  background: #fff;
+}
+
+.projectTable::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  pointer-events: none;
+  z-index: -1;
+}
+
+
+.projectTable tr {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.projectTable tr:last-child {
+  border-bottom: none;
+}
+
+
+.projectTable th,
+.projectTable td {
+  border: none;
+  padding: 16px;
+  height: 60px;
+  text-align: left;
+  vertical-align: middle;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  background-color: #fff;
+}
+
+
+.projectTable td ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.projectTable td ul li {
+  margin: 0;
+  line-height: 1.4;
+}
+
+
+.projectTable th {
+  font-weight: 600;
+  color: #111730;
+  border-bottom: 2px solid #e5e7eb; 
+}
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.filterSelect {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background-color: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.filterSelect:focus {
+  border-color: #111730;
+  outline: none;
+}
+
+.searchGroup {
+  flex: 1;
+  position: relative;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.searchInput:focus {
+  border-color: #111730;
+  box-shadow: 0 0 0 2px rgba(17, 23, 48, 0.1);
+  outline: none;
+}
+
+.Title {
+  font-size: 1.8rem;             
+  font-weight: 600;             
+  color: #111730;              
+  margin-bottom: 1rem;         
+  font-family: 'BlinkMacSystemFont', sans-serif;
+}
+.instructionsWrapper {
+  margin-bottom: 1.75rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+}
+
+.instructionsHeader {
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f1f5f9b6;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.instructionsHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.instructionsTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111730;
+}
+
+.instructionsSubtitle {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.instructionsChevron {
+  font-size: 1.1rem;
+  color: #111730;
+}
+
+.instructions {
+  padding: 1rem 1.25rem 1.1rem;
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #525252;
+}
+
+.instructions ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.instructions li {
+  margin-bottom: 0.35rem;
+}
+
+.instructions a {
+  color: #525252;
+  text-decoration: underline;
+}
+@media (max-width: 768px) {
+  .container {
+    overflow-x: auto !important;  
+  }
+
+  .tableWrapper {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    display: block !important;
+    width: 100%;
+  }
+
+  .projectTable {
+    min-width: 700px !important;  
+  }
+}
+.autocompleteMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 2px;
+  z-index: 50;
+}
+
+.autocompleteItem {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.autocompleteItem:hover {
+  background: #f3f4f6;
+}
+
+.autocompleteName {
+  font-weight: 500;         
+  font-size: 12px;
+  color: #111827;
+  line-height: 1.2;
+}
+
+.autocompleteEmail {
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.1;
+}
+
