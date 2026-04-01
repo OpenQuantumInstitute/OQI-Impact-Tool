@@ -42,9 +42,6 @@ const iconStyle: React.CSSProperties = {
   transition: "opacity 0.2s ease",
 };
 
-const iconHoverStyle: React.CSSProperties = {
-  opacity: 0.6,
-};
 
 
 
@@ -90,52 +87,14 @@ export default function DiagramView({ projectId }: { projectId: string }) {
 
 const projectIdStr = projectId; 
 
-const resetNodePositions = () => {
-  const verticalSpacing = 110;
-  const horizontalSpacing = 260;
-  const baseX = 300;
 
-
-  const levelToY: Record<string, number> = {};
-  const hierarchyOrder = [
-    "LONG_TERM_IMPACT",
-    "MID_TERM_IMPACT",
-    "SHORT_TERM_IMPACT",
-    "OUTPUT",
-    "ACTIVITY",
-    "ASSUMPTION",
-  ];
-
-  hierarchyOrder.forEach((level, i) => {
-    levelToY[level] = i * verticalSpacing;
-  });
-
-  const newNodes = nodes.map((node, index) => {
-    const label: string = node.data?.label || "";
-    const rawLevel = label.split(":")[0].trim().toUpperCase().replace(/ /g, "_");
-    const level = rawLevel === "RISK" ? node.data?.hierarchyLevel : rawLevel;
-
-    const y = levelToY[level] ?? 0;
-
-    const isRisk = rawLevel === "RISK";
-    const x = isRisk ? baseX - horizontalSpacing : baseX;
-
-    return {
-      ...node,
-      position: { x, y },
-    };
-  });
-
-  setNodes(newNodes);
-};
-const reactFlowWrapper = useRef<HTMLDivElement>(null);
 const diagramOnlyRef = useRef<HTMLDivElement>(null);
-
-const exportAsPDF = async () => {
-  if (!diagramOnlyRef.current) return;
+const buildDiagramPdfBlob = async (): Promise<Blob> => {
+  if (!diagramOnlyRef.current) {
+    throw new Error("Diagram element not found.");
+  }
 
   const element = diagramOnlyRef.current;
-
 
   const hiddenElements = element.querySelectorAll(".no-export");
   hiddenElements.forEach((el) => ((el as HTMLElement).style.display = "none"));
@@ -143,25 +102,24 @@ const exportAsPDF = async () => {
   const scrollWidth = element.scrollWidth;
   const scrollHeight = element.scrollHeight;
   const originalStyle = element.getAttribute("style") || "";
+
   element.style.width = `${scrollWidth}px`;
   element.style.height = `${scrollHeight}px`;
 
   await new Promise((r) => setTimeout(r, 100));
 
- 
   const canvas = await html2canvas(element, {
     backgroundColor: "#ffffff",
     useCORS: true,
     width: scrollWidth,
     height: scrollHeight,
-    scale: 3, 
+    scale: 3,
   });
 
   element.setAttribute("style", originalStyle);
   hiddenElements.forEach((el) => ((el as HTMLElement).style.display = ""));
 
   const imgData = canvas.toDataURL("image/png");
-
 
   const pdf = new jsPDF({
     orientation: "landscape",
@@ -179,7 +137,26 @@ const exportAsPDF = async () => {
   const y = (pageHeight - imgHeight) / 2;
 
   pdf.addImage(imgData, "PNG", x, y, imgWidth, imgHeight);
-  pdf.save("diagram-a3.pdf");
+
+  return pdf.output("blob");
+};
+
+const exportAsPDF = async () => {
+  try {
+    const blob = await buildDiagramPdfBlob();
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "diagram-a3.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    alert("Could not export diagram PDF. Please try again.");
+  }
 };
 
 
@@ -194,7 +171,7 @@ const exportAsPDF = async () => {
       y: node.position.y,
     }));
 const [error, setError] = useState<string>(''); 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE ;
+
 useEffect(() => {
   if (!projectIdStr) return;
 
@@ -397,48 +374,55 @@ risks.forEach((risk) => {
 });
 
 
-const riskBoxBaseX = baseX - 350;
-let accumulatedY = 0;
-
-const baseRiskY = -50; 
-
 Object.entries(risksByHierarchy).forEach(([hierarchy, riskList]) => {
   const nodeId = `risk-${hierarchy}`;
   const y = hierarchyYMap[hierarchy] ?? 0;
 
-  const width = Math.max(320, riskList.length * 170); 
+  const width = Math.max(320, riskList.length * 170);
   const riskBoxOffset = 60;
 
-  const position = (nodePositionMap.get(nodeId) ?? {
-    x: baseX - width - riskBoxOffset, 
+  const defaultPosition = {
+    x: baseX - width - riskBoxOffset,
     y,
-  }) as { x: number; y: number };
+  };
+
+const savedRiskNode = nodePositionMap.get(nodeId);
+
+const position = {
+  x: defaultPosition.x,
+  y: savedRiskNode?.y ?? defaultPosition.y,
+} as { x: number; y: number };
 
   const combinedText = (
-    <div style={{
-      display: "flex",
-      flexDirection: "row",
-      justifyContent: "flex-start",
-      alignItems: "stretch",
-      gap: "12px",
-      flexWrap: "nowrap",
-      whiteSpace: "normal",
-    }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "row",
+        justifyContent: "flex-start",
+        alignItems: "stretch",
+        gap: "12px",
+        flexWrap: "nowrap",
+        whiteSpace: "normal",
+      }}
+    >
       {riskList.map((risk, i) => (
-        <div key={i} style={{
-          backgroundColor: "#f8d7da",
-          border: "1px solid #721c24",
-          color: "#721c24",
-          padding: "6px 8px",
-          borderRadius: "6px",
-          fontSize: "16px",
-          minWidth: "140px",
-          maxWidth: "180px",
-          whiteSpace: "normal",
-          wordBreak: "break-word",
-          display: "inline-block",
-          textAlign: "left",
-        }}>
+        <div
+          key={i}
+          style={{
+            backgroundColor: "#f8d7da",
+            border: "1px solid #721c24",
+            color: "#721c24",
+            padding: "6px 8px",
+            borderRadius: "6px",
+            fontSize: "16px",
+            minWidth: "140px",
+            maxWidth: "180px",
+            whiteSpace: "normal",
+            wordBreak: "break-word",
+            display: "inline-block",
+            textAlign: "left",
+          }}
+        >
           <b>{i + 1}.</b> {risk}
         </div>
       ))}
@@ -872,16 +856,30 @@ return (
         className="no-export"
       >
         {/* Add Arrow */}
-        <div
-          onClick={() => {
-            setIsDrawingArrow(true);
-            setArrowSource(null);
-          }}
-          title="Add Arrow"
-          style={iconStyle}
-        >
-          <Plus size={18} />
-        </div>
+<div
+  onClick={() => {
+    setIsDrawingArrow(true);
+    setArrowSource(null);
+  }}
+  title="Add Arrow"
+  style={iconStyle}
+>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M6 18L18 6M18 6H10M18 6V14"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+</div>
 
         {/*  Cancel Arrow */}
         <div
