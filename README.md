@@ -31,35 +31,52 @@ Ensure the following are installed on your system:
 ### Clone the repository
 
 ```bash
-git clone https://github.com/open-quantum-institute/Impact-Tool-Oqi.git
-cd Impact-Tool-Oqi
+git clone https://github.com/open-quantum-institute/Impact-Tool-Oqi-37aee33.git
+cd Impact-Tool-Oqi-37aee33
 ```
 
 
-### Install dependencies 
+### Build Docker images
 
-cd api
-npm install
-
-cd web
-npm install
+```bash
+docker build -t oqi-api:latest -f api/Dockerfile .
+docker build -t oqi-web:latest -f web/Dockerfile .
+```
 
 ### Configure environment variables
+
 Create environment files based on the provided examples:
 
+```bash
 cp .env.example .env
 cp web/.env.local.example web/.env.local
+```
 
+### Test locally
 
-### Start the application services 
+```bash
+docker compose down -v
+docker compose up --build
+```
 
-docker-compose up --build
+Run the database setup:
 
-### Run database migrations
+```bash
+psql -U oqi -d oqi_dev -c "CREATE EXTENSION IF NOT EXISTS citext;"
+```
 
-cd api
-npx prisma migrate dev
-npm run seed
+Run migrations and seed the database:
+
+```bash
+docker compose run --rm init
+```
+
+Start the application services:
+
+```bash
+docker compose up -d
+docker compose up --build
+```
 
 ## Usage
 
