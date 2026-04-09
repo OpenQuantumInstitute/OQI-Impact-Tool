@@ -30,8 +30,11 @@ Ensure the following are installed on your system:
 
 ### Clone the repository
 
-git clone https://github.com/open-quantum-institute/impact-tool.git
-cd impact-tool
+```bash
+git clone https://github.com/open-quantum-institute/Impact-Tool-Oqi.git
+cd Impact-Tool-Oqi
+```
+
 
 ### Install dependencies 
 
