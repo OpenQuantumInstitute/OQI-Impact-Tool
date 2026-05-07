@@ -84,7 +84,8 @@ export default function DiagramView({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [showInstructions, setShowInstructions] = useState(true); 
   const shouldRegenerate = router.query.regenerate === "true";
-
+const shouldDownloadPreviousPdf = router.query.downloadPreviousPdf === "1";
+const isDownloadOnlyMode = shouldDownloadPreviousPdf;
 const projectIdStr = projectId; 
 
 
@@ -141,25 +142,47 @@ const buildDiagramPdfBlob = async (): Promise<Blob> => {
   return pdf.output("blob");
 };
 
-const exportAsPDF = async () => {
+// const exportAsPDF = async () => {
+//   try {
+//     const blob = await buildDiagramPdfBlob();
+//     const url = URL.createObjectURL(blob);
+
+//     const a = document.createElement("a");
+//     a.href = url;
+//     a.download = "diagram-a3.pdf";
+//     document.body.appendChild(a);
+//     a.click();
+//     a.remove();
+
+//     URL.revokeObjectURL(url);
+//   } catch (error) {
+//     alert("Could not export diagram PDF. Please try again.");
+//   }
+// };
+
+const exportAsPDF = async (
+  fileName: string = "diagram-a3.pdf",
+  silent: boolean = false
+) => {
   try {
     const blob = await buildDiagramPdfBlob();
     const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
     a.href = url;
-    a.download = "diagram-a3.pdf";
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
 
     URL.revokeObjectURL(url);
   } catch (error) {
-    alert("Could not export diagram PDF. Please try again.");
+    if (!silent) {
+      alert("Could not export diagram PDF. Please try again.");
+    }
+    throw error;
   }
 };
-
-
 
 
 
@@ -172,8 +195,30 @@ const exportAsPDF = async () => {
     }));
 const [error, setError] = useState<string>(''); 
 
+// useEffect(() => {
+//   if (!projectIdStr) return;
+
+//   (async () => {
+//     const res = await fetch(`/api/projects/${projectIdStr}/edit/start`, {
+//       method: "POST",
+//       credentials: "include",
+//     });
+
+//     if (res.status === 423) {
+//       const data = await res.json();
+//       alert(`${data?.editingBy?.name ?? "Someone"} is editing this project. Please try again later.`);
+//       router.push("/dashboard");
+//       return;
+//     }
+
+//     if (!res.ok) {
+//       alert("Could not start editing session.");
+//       router.push("/dashboard");
+//     }
+//   })();
+// }, [projectIdStr, router]);
 useEffect(() => {
-  if (!projectIdStr) return;
+  if (!projectIdStr || isDownloadOnlyMode) return;
 
   (async () => {
     const res = await fetch(`/api/projects/${projectIdStr}/edit/start`, {
@@ -193,9 +238,21 @@ useEffect(() => {
       router.push("/dashboard");
     }
   })();
-}, [projectIdStr, router]);
+}, [projectIdStr, router, isDownloadOnlyMode]);
+// useEffect(() => {
+//   if (!projectIdStr) return;
+
+//   const interval = setInterval(() => {
+//     fetch(`/api/projects/${projectIdStr}/edit/ping`, {
+//       method: "POST",
+//       credentials: "include",
+//     }).catch(() => {});
+//   }, 5_000);
+
+//   return () => clearInterval(interval);
+// }, [projectIdStr]);
 useEffect(() => {
-  if (!projectIdStr) return;
+  if (!projectIdStr || isDownloadOnlyMode) return;
 
   const interval = setInterval(() => {
     fetch(`/api/projects/${projectIdStr}/edit/ping`, {
@@ -205,9 +262,33 @@ useEffect(() => {
   }, 5_000);
 
   return () => clearInterval(interval);
-}, [projectIdStr]);
+}, [projectIdStr,  isDownloadOnlyMode]);
+// useEffect(() => {
+//   if (!projectIdStr) return;
+
+//   const stop = () => {
+//     fetch(`/api/projects/${projectIdStr}/edit/stop`, {
+//       method: "POST",
+//       credentials: "include",
+//       keepalive: true,
+//     }).catch(() => {});
+//   };
+
+//   const onRouteChangeStart = (url: string) => {
+//     if (url.startsWith(`/project/${projectIdStr}`)) return;
+//     stop();
+//   };
+
+//   router.events.on("routeChangeStart", onRouteChangeStart);
+//   window.addEventListener("beforeunload", stop);
+
+//   return () => {
+//     router.events.off("routeChangeStart", onRouteChangeStart);
+//     window.removeEventListener("beforeunload", stop);
+//   };
+// }, [projectIdStr , router.events]);
 useEffect(() => {
-  if (!projectIdStr) return;
+  if (!projectIdStr || isDownloadOnlyMode) return;
 
   const stop = () => {
     fetch(`/api/projects/${projectIdStr}/edit/stop`, {
@@ -229,8 +310,7 @@ useEffect(() => {
     router.events.off("routeChangeStart", onRouteChangeStart);
     window.removeEventListener("beforeunload", stop);
   };
-}, [projectIdStr , router.events]);
-
+}, [projectIdStr, router.events, isDownloadOnlyMode]);
   useEffect(() => {
     if (!projectId || typeof projectId !== 'string') {
   setError('Invalid or missing project ID.');
@@ -642,8 +722,28 @@ const handleNodesChange: OnNodesChange = (changes) => {
   onNodesChange(changes); // update state only
 };
 
+// useEffect(() => {
+//   if (!projectId || nodes.length === 0) return;
+
+//   const timeout = setTimeout(() => {
+//     const updated = extractDiagramNodeData(nodes);
+//     fetch(`/api/diagram-nodes`, {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ projectId, nodes: updated }),
+//       credentials:'include'
+//     }).then(res => {
+//     if (!res.ok) throw new Error("Failed to save nodes");
+//   })
+//   .catch(err => {
+//     console.error("node save error:", err);
+//   });
+//   }, 300);
+
+//   return () => clearTimeout(timeout);
+// }, [nodes, projectId]);
 useEffect(() => {
-  if (!projectId || nodes.length === 0) return;
+  if (!projectId || nodes.length === 0 || isDownloadOnlyMode) return;
 
   const timeout = setTimeout(() => {
     const updated = extractDiagramNodeData(nodes);
@@ -651,18 +751,18 @@ useEffect(() => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ projectId, nodes: updated }),
-      credentials:'include'
-    }).then(res => {
-    if (!res.ok) throw new Error("Failed to save nodes");
-  })
-  .catch(err => {
-    console.error("node save error:", err);
-  });
+      credentials: "include",
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to save nodes");
+      })
+      .catch((err) => {
+        console.error("node save error:", err);
+      });
   }, 300);
 
   return () => clearTimeout(timeout);
-}, [nodes, projectId]);
-
+}, [nodes, projectId, isDownloadOnlyMode]);
 const handleEdgesChange = (changes: any) => {
   const updatedEdges = applyEdgeChanges(changes, edges);
   setEdges(updatedEdges);
@@ -782,7 +882,42 @@ const newEdge: Edge = {
   },
   [isDrawingArrow, arrowSource, edges, nodes, projectId]
 );
+useEffect(() => {
+  if (!router.isReady) return;
+  if (!shouldDownloadPreviousPdf) return;
+  if (loading) return;
+  if (nodes.length === 0) return;
 
+  const timer = setTimeout(async () => {
+    try {
+      const fileName = `previous-diagram-${projectIdStr}.pdf`;
+      await exportAsPDF(fileName, true);
+    } catch (error) {
+      // ignore export failure here
+    } finally {
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(
+            { type: "previous-diagram-pdf-downloaded" },
+            window.location.origin
+          );
+        }
+      } catch {}
+
+      setTimeout(() => {
+        window.close();
+      }, 500);
+    }
+  }, 700);
+
+  return () => clearTimeout(timer);
+}, [
+  router.isReady,
+  shouldDownloadPreviousPdf,
+  loading,
+  nodes,
+  projectIdStr,
+]);
   if (loading) return <p>Loading diagram...</p>;
 
 return (
@@ -963,10 +1098,17 @@ return (
       <line x1="12" y1="15" x2="12" y2="3" />
     </svg>
   </button> */}
-  <button className="actionIcon" title="Export as PDF"
+  {/* <button className="actionIcon" title="Export as PDF"
     onClick={exportAsPDF}>
     <i className="uil uil-import"></i>
-  </button>
+  </button> */}
+  <button
+  className="actionIcon"
+  title="Export as PDF"
+  onClick={() => exportAsPDF()}
+>
+  <i className="uil uil-import"></i>
+</button>
   {/* Edit Input */}
   <button
     className="actionIcon"

@@ -200,6 +200,7 @@ const [rowsLoaded, setRowsLoaded] = useState(false);
 const [risksLoaded, setRisksLoaded] = useState(false);
 const [aaLoaded, setAaLoaded] = useState(false);
 const [stakeLoaded, setStakeLoaded] = useState(false);
+const [downloadPreviousDiagramPdf, setDownloadPreviousDiagramPdf] = useState(true);
 useEffect(() => {
   if (!router.isReady || !projectIdStr) return;
 
@@ -255,7 +256,46 @@ const buildSnapshot = () => {
     })),
   };
 };
+const downloadPreviousDiagramPdfBeforeRegenerate = async () => {
+  if (!projectIdStr) return;
 
+  await new Promise<void>((resolve) => {
+    let finished = false;
+
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener("message", handleMessage);
+      resolve();
+    };
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+
+      if (event.data?.type === "previous-diagram-pdf-downloaded") {
+        cleanup();
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+
+    const popup = window.open(
+      `/project/${projectIdStr}/diagram?downloadPreviousPdf=1`,
+      "_blank",
+      "width=1200,height=800"
+    );
+
+    if (!popup) {
+      cleanup();
+      alert("Popup blocked. Please allow popups for this site if you want the previous diagram PDF to download automatically.");
+      return;
+    }
+
+    setTimeout(() => {
+      cleanup();
+    }, 15000);
+  });
+};
 const snapshotString = () => JSON.stringify(buildSnapshot());
 // Set baseline once initial data is loaded
 
@@ -276,6 +316,25 @@ const saveEditingField = () => {
   }
 
   setEditingField(null);
+};
+const validateDiagramRequirements = () => {
+  const missingRequired = impactRows.some((row) => {
+    const rowId = row.id || '';
+    return (
+      !row.hierarchyLevel ||
+      !row.resultStatement.trim() ||
+      !selectedSDGs[rowId] ||
+      !sdgTargets[rowId] ||
+      sdgTargets[rowId].length === 0
+    );
+  });
+
+  if (missingRequired) {
+    alert("To generate the diagram, each row must have:\n- Objective Level\n- Result Statement\n- SDG\n- At least one SDG Target.");
+    return false;
+  }
+
+  return true;
 };
 const goToDiagram = () => {
   if (!isDirty) {
@@ -1958,79 +2017,146 @@ Objective level<span style={{ color: "#ffffffff" }}></span>
       padding: "16px",
     }}
   >
-    <div
-      style={{
-        width: "min(520px, 95vw)",
-        background: "#fff",
-        borderRadius: "14px",
-        padding: "18px",
-        boxShadow: "0 12px 40px rgba(0,0,0,0.25)",
-      }}
-    >
-           <h2
+ <div
   style={{
-    fontSize: "1rem",
-    fontWeight: 600
+    width: "min(520px, 95vw)",
+    background: "#fff",
+    borderRadius: "14px",
+    padding: "18px",
+    boxShadow: "0 12px 40px rgba(0,0,0,0.25)",
+    position: "relative",
   }}
 >
-  Unsaved Changes
-</h2>
-      <p   style={{
-  fontSize: "0.95rem",
-  color: "#555",
-  }}>
- You’ve made changes in the tables. Do you want to save before opening the diagram?
-</p>
+<button
+  onClick={() => setShowDiagramPrompt(false)}
+  aria-label="Close"
+  style={{
+    position: "absolute",
+    top: "16px",
+    right: "16px",
+    background: "transparent",
+    border: "none",
+    padding: "4px",
+    cursor: "pointer",
+    color: "#555",
+    zIndex: 2,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  }}
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+  >
+    <title>x</title>
+    <path
+      fill="currentColor"
+      d="m7.76 14.83l-2.83 2.83l1.41 1.41l2.83-2.83l2.12-2.12l.71-.71l.71.71l1.41 1.42l3.54 3.53l1.41-1.41l-3.53-3.54l-1.42-1.41l-.71-.71l5.66-5.66l-1.41-1.41L12 10.59L6.34 4.93L4.93 6.34L10.59 12l-.71.71z"
+    />
+  </svg>
+</button>
 
-      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "flex-end" }}>
-        <button
-          className="nice-button"
-        style={{
-          marginTop: "1.5rem",
-          backgroundColor: "#111827",
-          color: "#f3f4f6",
-          border: "1px solid #ccc",
-        }}
-          onClick={async () => {
-            setShowDiagramPrompt(false);
-            const ok = await saveAll(true); // your existing generate validation logic
-            if (ok) router.push(`/project/${projectIdStr}/diagram?regenerate=true`);
-          }}
-        >
-          Save & Generate New Diagram
-        </button>
+  <h2
+    style={{
+      fontSize: "1rem",
+      fontWeight: 600
+    }}
+  >
+    Unsaved Changes
+  </h2>
 
-              <button
-        className="nice-button"
-        style={{
-          marginTop: "1.5rem",
-          backgroundColor: "#f3f4f6",
-          color: "#111827",
-          border: "1px solid #ccc",
-        }}
-                  onClick={() => {
-            setShowDiagramPrompt(false);
-            router.push(`/project/${projectIdStr}/diagram`); // old existing diagram
-          }}
-      >
-        Don't Save
-      </button>
+  <p
+    style={{
+      fontSize: "0.95rem",
+      color: "#555",
+    }}
+  >
+    You’ve made changes in the tables. Do you want to save and generate a new diagram?
+  </p>
 
-        {/* <button
-          style={{
-            padding: "10px 12px",
-            borderRadius: "10px",
-            border: "none",
-            background: "transparent",
-            color: "#111",
-            cursor: "pointer",
-          }}
-          onClick={() => setShowDiagramPrompt(false)}
-        >
-          Cancel
-        </button> */}
-      </div>
-    </div>
+  <label
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      marginTop: "16px",
+      fontSize: "0.86rem",
+      color: "#555",
+      fontFamily: "inherit",
+      cursor: "pointer",
+      lineHeight: "1.4"
+    }}
+  >
+    <input
+      type="checkbox"
+      checked={downloadPreviousDiagramPdf}
+      onChange={(e) => setDownloadPreviousDiagramPdf(e.target.checked)}
+      style={{
+        width: "15px",
+        height: "15px",
+        cursor: "pointer",
+        accentColor: "#111827",
+        flexShrink: 0
+      }}
+    />
+    Download previous diagram as PDF before generating a new one
+  </label>
+
+  <div
+    style={{
+      display: "flex",
+      gap: "10px",
+      flexWrap: "wrap",
+      justifyContent: "flex-end",
+    }}
+  >
+    <button
+      className="nice-button"
+      style={{
+        marginTop: "1.5rem",
+        backgroundColor: "#111827",
+        color: "#f3f4f6",
+        border: "1px solid #ccc",
+      }}
+      onClick={async () => {
+        const valid = validateDiagramRequirements();
+        if (!valid) return;
+
+        setShowDiagramPrompt(false);
+
+        if (downloadPreviousDiagramPdf) {
+          await downloadPreviousDiagramPdfBeforeRegenerate();
+        }
+
+        const ok = await saveAll(true);
+        if (ok) {
+          router.push(`/project/${projectIdStr}/diagram?regenerate=true`);
+        }
+      }}
+    >
+      Save & Generate New Diagram
+    </button>
+
+    <button
+      className="nice-button"
+      style={{
+        marginTop: "1.5rem",
+        backgroundColor: "#f3f4f6",
+        color: "#111827",
+        border: "1px solid #ccc",
+      }}
+      onClick={() => {
+        setShowDiagramPrompt(false);
+        router.push(`/project/${projectIdStr}/diagram`);
+      }}
+    >
+      Discard Changes
+    </button>
+  </div>
+</div>
   </div>
 )}
   </div>
