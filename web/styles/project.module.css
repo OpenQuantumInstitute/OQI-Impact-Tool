@@ -951,3 +951,12 @@
   right: 0 !important;
   transform: translateX(-12px) !important;
 }
+.assumptionsTable td:first-child {
+  width: 100%;
+}
+
+.assumptionInput {
+  width: 85% !important;
+  max-width: 85% !important;
+  box-sizing: border-box;
+}

@@ -317,9 +317,33 @@ const saveEditingField = () => {
 
   setEditingField(null);
 };
+// const validateDiagramRequirements = () => {
+//   const missingRequired = impactRows.some((row) => {
+//     const rowId = row.id || '';
+//     return (
+//       !row.hierarchyLevel ||
+//       !row.resultStatement.trim() ||
+//       !selectedSDGs[rowId] ||
+//       !sdgTargets[rowId] ||
+//       sdgTargets[rowId].length === 0
+//     );
+//   });
+
+//   if (missingRequired) {
+//     alert("To generate the diagram, each row must have:\n- Objective Level\n- Result Statement\n- SDG\n- At least one SDG Target.");
+//     return false;
+//   }
+
+//   return true;
+// };
 const validateDiagramRequirements = () => {
   const missingRequired = impactRows.some((row) => {
-    const rowId = row.id || '';
+    if (row.hierarchyLevel === "OUTPUT") {
+      return !row.resultStatement.trim();
+    }
+
+    const rowId = row.id || "";
+
     return (
       !row.hierarchyLevel ||
       !row.resultStatement.trim() ||
@@ -330,7 +354,11 @@ const validateDiagramRequirements = () => {
   });
 
   if (missingRequired) {
-    alert("To generate the diagram, each row must have:\n- Objective Level\n- Result Statement\n- SDG\n- At least one SDG Target.");
+    alert(
+      "To generate the diagram:\n" +
+        "- Impact rows must have Objective Level, Result Statement, SDG, and at least one SDG Target.\n" +
+        "- Deliverables only need a Description."
+    );
     return false;
   }
 
@@ -692,9 +720,32 @@ const deleteAssumptionOrActivity = async (index: number) => {
   };
 
 const saveAll = async (validateForDiagram: boolean = false) => {
+// if (validateForDiagram) {
+//   const missingRequired = impactRows.some((row) => {
+//     const rowId = row.id || '';
+//     return (
+//       !row.hierarchyLevel ||
+//       !row.resultStatement.trim() ||
+//       !selectedSDGs[rowId] ||
+//       !sdgTargets[rowId] ||
+//       sdgTargets[rowId].length === 0
+//     );
+//   });
+
+//   if (missingRequired) {
+//     alert("To generate the diagram, each row must have:\n- Objective Level\n- Result Statement\n- SDG\n- At least one SDG Target.");
+//     return false;
+//   }
+// }
+
 if (validateForDiagram) {
   const missingRequired = impactRows.some((row) => {
-    const rowId = row.id || '';
+    if (row.hierarchyLevel === "OUTPUT") {
+      return !row.resultStatement.trim();
+    }
+
+    const rowId = row.id || "";
+
     return (
       !row.hierarchyLevel ||
       !row.resultStatement.trim() ||
@@ -705,12 +756,14 @@ if (validateForDiagram) {
   });
 
   if (missingRequired) {
-    alert("To generate the diagram, each row must have:\n- Objective Level\n- Result Statement\n- SDG\n- At least one SDG Target.");
+    alert(
+      "To generate the diagram:\n" +
+        "- Impact rows must have Objective Level, Result Statement, SDG, and at least one SDG Target.\n" +
+        "- Deliverables only need a Description."
+    );
     return false;
   }
 }
-
-
 
     for (const [index, row] of impactRows.entries()) {
 let savedRowId = row.id;
@@ -763,21 +816,36 @@ if (tempId.startsWith('temp-')) {
 }
 
 
-const targetIds = sdgTargets[savedRowId] || [];
-const sdgId = selectedSDGs[savedRowId];
+// const targetIds = sdgTargets[savedRowId] || [];
+// const sdgId = selectedSDGs[savedRowId];
 
-await fetch(`/api/impact-row-targets/${savedRowId}`, {
-  method: 'PUT',
-  credentials: 'include',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    sdgTargetIds: targetIds,
-    projectId,
-    impactRowId: savedRowId,
-    sdgId
-  })
-});
+// await fetch(`/api/impact-row-targets/${savedRowId}`, {
+//   method: 'PUT',
+//   credentials: 'include',
+//   headers: { 'Content-Type': 'application/json' },
+//   body: JSON.stringify({
+//     sdgTargetIds: targetIds,
+//     projectId,
+//     impactRowId: savedRowId,
+//     sdgId
+//   })
+// });
+if (row.hierarchyLevel !== "OUTPUT") {
+  const targetIds = sdgTargets[savedRowId] || [];
+  const sdgId = selectedSDGs[savedRowId];
 
+  await fetch(`${API_BASE}/api/impact-row-targets/${savedRowId}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sdgTargetIds: targetIds,
+      projectId,
+      impactRowId: savedRowId,
+      sdgId,
+    }),
+  });
+}
     }
     for (const risk of risks) {
   if (!risk.id) {
@@ -1080,7 +1148,37 @@ if (!router.isReady) return <p>Loading...</p>;
 if (!projectIdStr) return <p style={{ color: "red" }}>Invalid Project ID</p>;
 if (error) return <p style={{ color: "red" }}>{error}</p>;
 if (loading) return <p>Loading...</p>;
+const indicatorRows = impactRows.filter(
+  (row) => row.hierarchyLevel !== "OUTPUT"
+);
 
+const deliverableRows = impactRows
+  .map((row, originalIndex) => ({ ...row, originalIndex }))
+  .filter((row) => row.hierarchyLevel === "OUTPUT");
+
+const activityRows = assumptionsAndActivities
+  .map((item, originalIndex) => ({ ...item, originalIndex }))
+  .filter((item) => item.type === "ACTIVITY");
+
+const assumptionRows = assumptionsAndActivities
+  .map((item, originalIndex) => ({ ...item, originalIndex }))
+  .filter((item) => item.type === "ASSUMPTION");
+
+const deliverablesAndActivitiesRows = [
+  ...deliverableRows.map((row) => ({
+    kind: "DELIVERABLE" as const,
+    text: row.resultStatement,
+    originalIndex: row.originalIndex,
+    id: row.id,
+  })),
+
+  ...activityRows.map((item) => ({
+    kind: "ACTIVITY" as const,
+    text: item.text,
+    originalIndex: item.originalIndex,
+    id: item.id,
+  })),
+];
 // const saveEditingField = () => {
 //   if (!editingField) return;
 //   const { section, index, field, value } = editingField;
@@ -1150,7 +1248,7 @@ return (
 <h1 className={styles.Title}>Indicator Matrix</h1>
 <p className={styles.note}>
   
-  Use this matrix to define what your solution aims to achieve at each result level and how change will be measured. Start from long-term impact down to deliverables.  
+  Use this matrix to define what your solution aims to achieve at each result level and how change will be measured. Start from long-term impact down to short-term impact.  
 Please refer to the full <a href="/user-guide" target="_blank" rel="noopener noreferrer">
      User Guide 
   </a> for detailed explanations and guidance. 
@@ -1213,7 +1311,7 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
           </tr>
         </thead>
         <tbody>
-          {impactRows.map((row, index) => (
+          {indicatorRows.map((row, index) => (
             <tr key={row.id || index}>
               {([
                 'hierarchyLevel',
@@ -1253,7 +1351,7 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
   <option value="LONG_TERM_IMPACT">Long-Term Impact</option>
   <option value="MID_TERM_IMPACT">Mid-Term Impact</option>
   <option value="SHORT_TERM_IMPACT">Short-Term Impact</option>
-  <option value="OUTPUT">Deliverable</option>
+  {/* <option value="OUTPUT">Deliverable</option> */}
 </select>
 
 
@@ -1391,7 +1489,7 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
         <div className={styles.sectionHeader}>
   <h1 className={styles.Title}>Risks</h1>
   <p className={styles.note}>
-    Fill in here the risks (challenges or external factors that could hinder achievement of your outcomes). For each risk, identify the specific objective level it may affect.
+    Fill in here the risks. For each risk, identify the specific objective level it may affect.
 To better understand how to assess or categorize risks, refer to the <a href="/user-guide" target="_blank" rel="noopener noreferrer">
      User Guide 
   </a> and useful resources.
@@ -1486,10 +1584,257 @@ To better understand how to assess or categorize risks, refer to the <a href="/u
   </svg>
 </button>
         </div>
-      </div>
+        <div className={styles.sectionHeader}>
+    <h1 className={styles.Title}>Assumptions</h1>
 
+    <p className={styles.note}>
+      Add the conditions that must hold true for the project logic to succeed.
+    </p>
+  </div>
+
+  <div className={styles.tableWrapper}>
+    <table className={`${styles.softTable} ${styles.assumptionsTable}`}>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {assumptionRows.map((item) => (
+          <tr key={item.id || item.originalIndex}>
+            <td style={{ width: "100%" }}>
+              <input
+                value={item.text}
+                placeholder="Describe assumption..."
+                readOnly
+                onClick={(e) => {
+                  const rect = (e.target as HTMLElement).getBoundingClientRect();
+
+                  setEditingField({
+                    section: "assumption",
+                    index: item.originalIndex,
+                    field: "text",
+                    value: item.text,
+                    anchorRect: rect,
+                  });
+                }}
+                className={`${styles.readonlyInput} ${styles.assumptionInput}`}
+                
+                style={{ width: "100%" }}
+              />
+            </td>
+
+            <td>
+              <button
+                className={styles.iconButton}
+                onClick={() =>
+                  deleteAssumptionOrActivity(item.originalIndex)
+                }
+              >
+                ×
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div className={styles.tableActions}>
+<button
+  title="Add Assumption"
+  className={styles.addCircleButton}
+  onClick={() =>
+    setAssumptionsAndActivities((prev = []) => [
+      ...prev,
+      {
+        type: "ASSUMPTION",
+        text: "",
+      },
+    ])
+  }
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z"
+      stroke="#111730"
+      strokeWidth="1.5"
+      fill="none"
+    />
+    <path d="M8 12H16" stroke="#111730" strokeWidth="1.5" />
+    <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
+  </svg>
+</button>
+    
+  </div>
+      </div>
+<div className={styles.column}>
+  <div className={styles.sectionHeader}>
+    <h1 className={styles.Title}>Deliverables & Activities</h1>
+
+    <p className={styles.note}>
+      Add the deliverables produced by the project and the activities undertaken.
+      To better understand how to fill the activities and deliverables, refer to the{" "}
+      <a href="/user-guide" target="_blank" rel="noopener noreferrer">
+        User Guide
+      </a>{" "}
+      and useful resources.
+    </p>
+  </div>
+
+  <div className={styles.tableWrapper}>
+    <table className={styles.softTable}>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {deliverablesAndActivitiesRows.map((item) => (
+          <tr key={`${item.kind}-${item.id}`}>
+            <td>
+              <select
+                value={item.kind}
+                className={styles.readonlyInput}
+                onChange={(e) => {
+                  const newType = e.target.value as "DELIVERABLE" | "ACTIVITY";
+
+                  if (item.kind === newType) return;
+
+                  if (item.kind === "DELIVERABLE" && newType === "ACTIVITY") {
+                    const oldRow = impactRows[item.originalIndex];
+
+                    setAssumptionsAndActivities((prev = []) => [
+                      ...prev,
+                      {
+                        type: "ACTIVITY",
+                        text: oldRow.resultStatement,
+                      },
+                    ]);
+
+                    deleteRow(item.originalIndex);
+                  }
+
+                  if (item.kind === "ACTIVITY" && newType === "DELIVERABLE") {
+                    const oldActivity = assumptionsAndActivities[item.originalIndex];
+                    const newId = `temp-${Date.now()}`;
+
+                    setImpactRows((prev) => [
+                      ...prev,
+                      {
+                        id: newId,
+                        hierarchyLevel: "OUTPUT",
+                        resultStatement: oldActivity.text,
+                        indicator: "",
+                        indicatorDefinition: "",
+                        meansOfMeasurement: "",
+                        baseline: "",
+                      },
+                    ]);
+
+                    deleteAssumptionOrActivity(item.originalIndex);
+                  }
+                }}
+              >
+                <option value="DELIVERABLE">Deliverable</option>
+                <option value="ACTIVITY">Activity</option>
+              </select>
+            </td>
+
+            <td>
+              <input
+                value={item.text}
+                readOnly
+                placeholder="Description..."
+                onClick={(e) => {
+                  const rect = (e.target as HTMLElement).getBoundingClientRect();
+
+                  if (item.kind === "DELIVERABLE") {
+                    setEditingField({
+                      section: "impact",
+                      index: item.originalIndex,
+                      field: "resultStatement",
+                      value: item.text,
+                      anchorRect: rect,
+                    });
+                  } else {
+                    setEditingField({
+                      section: "assumption",
+                      index: item.originalIndex,
+                      field: "text",
+                      value: item.text,
+                      anchorRect: rect,
+                    });
+                  }
+                }}
+                className={styles.readonlyInput}
+              />
+            </td>
+
+            <td>
+              <button
+                className={styles.iconButton}
+                onClick={() => {
+                  if (item.kind === "DELIVERABLE") {
+                    deleteRow(item.originalIndex);
+                  } else {
+                    deleteAssumptionOrActivity(item.originalIndex);
+                  }
+                }}
+              >
+                ×
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div className={styles.tableActions}>
+    <button
+      title="Add Deliverable or Activity"
+      className={styles.addCircleButton}
+      onClick={() =>
+        setAssumptionsAndActivities((prev = []) => [
+          ...prev,
+          {
+            type: "ACTIVITY",
+            text: "",
+          },
+        ])
+      }
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z"
+          stroke="#111730"
+          strokeWidth="1.5"
+          fill="none"
+        />
+        <path d="M8 12H16" stroke="#111730" strokeWidth="1.5" />
+        <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
+      </svg>
+    </button>
+  </div>
+</div>
       {/* Assumptions & Activities */}
-      <div className={styles.column}>
+      {/* <div className={styles.column}>
         <div className={styles.sectionHeader}>
   
   <h1 className={styles.Title}>Assumptions & Activities Table</h1>
@@ -1623,6 +1968,7 @@ If you need more information and help on this, refer to the <a href="/user-guide
 
         </div>
       </div>
+    </div> */}
     </div>
 <hr className={styles.horizontalDivider} />
 
