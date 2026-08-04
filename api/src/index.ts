@@ -51,7 +51,7 @@ app.use("/api/projects", projectEditRoutes);
   app.use("/api/diagram-edges", require("./routes/diagramEdge").default);
   app.use("/api/project", require("./routes/matrix").default);
   app.use("/api", require("./routes/sdgTargets").default);
-
+app.use("/api/project-sdg-targets", require("./routes/projectSdgTargetRoutes").default);
   app.get("/api/health", (_req: Request, res: Response) => res.json({ ok: true }));
   app.get("/", (_req: Request, res: Response) => res.send("Welcome to the API!"));
 

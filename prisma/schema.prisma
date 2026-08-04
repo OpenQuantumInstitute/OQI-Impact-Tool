@@ -39,6 +39,7 @@ model Project {
   diagramNodes    DiagramNode[]
   impactRows      ImpactRow[]
   rowTargets      ImpactRowTarget[]
+  freeSdgTargets  ProjectSdgTarget[]
   matrix          MatrixEntry[]
   createdBy       User?             @relation("CreatedBy", fields: [createdByUserId], references: [id])
   owner           User              @relation("Owner", fields: [ownerUserId], references: [id])
@@ -101,7 +102,20 @@ model ImpactRowTarget {
   sdg         SDG       @relation(fields: [sdgId], references: [id])
   sdgTarget   SDGTarget @relation(fields: [sdgTargetId], references: [id])
 }
+model ProjectSdgTarget {
+  id          String    @id @default(uuid())
+  projectId   String
+  sdgId       Int
+  sdgTargetId String
+  createdAt   DateTime  @default(now())
 
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sdg         SDG       @relation(fields: [sdgId], references: [id])
+  sdgTarget   SDGTarget @relation(fields: [sdgTargetId], references: [id])
+
+  @@unique([projectId, sdgTargetId])
+  @@index([projectId])
+}
 model MatrixEntry {
   id                String    @id @default(uuid())
   projectId         String
@@ -127,6 +141,7 @@ model SDG {
   colorHex         String?
   impactRowTargets ImpactRowTarget[]
   targets          SDGTarget[]
+  projectSdgTargets ProjectSdgTarget[]
 }
 
 model SDGTarget {
@@ -136,6 +151,7 @@ model SDGTarget {
   title                 String
   text                  String?
   impactRowTargets      ImpactRowTarget[]
+  projectSdgTargets     ProjectSdgTarget[]
   matrixEntriesAsSource MatrixEntry[]     @relation("SourceTarget")
   matrixEntriesAsTarget MatrixEntry[]     @relation("TargetTarget")
   sdg                   SDG               @relation(fields: [sdgId], references: [id])

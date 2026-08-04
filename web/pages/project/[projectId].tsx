@@ -17,7 +17,11 @@ function sanitizeInput(value: string): string {
 
 type StakeholderType = 'DIRECT' | 'INDIRECT';
 type HierarchyLevel = 'LONG_TERM_IMPACT' | 'MID_TERM_IMPACT' | 'SHORT_TERM_IMPACT';
-
+interface FreeSdgRow {
+  id?: string;
+  sdgId: number | null;
+  sdgTargetIds: string[];
+}
 interface Stakeholder {
   id?: string;
   name: string;
@@ -180,6 +184,7 @@ useEffect(() => {
 
 
   const [impactRows, setImpactRows] = useState<ImpactRow[]>([]);
+    const [freeSdgRows, setFreeSdgRows] = useState<FreeSdgRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [sdgTargets, setSdgTargets] = useState<{ [rowId: string]: string[] }>({});
@@ -254,6 +259,11 @@ const buildSnapshot = () => {
       engagementStrategy: s.engagementStrategy ?? "",
       hierarchyLevel: s.hierarchyLevel,
     })),
+        freeSdgRows: freeSdgRows.map((row) => ({
+  id: row.id ?? null,
+  sdgId: row.sdgId,
+  sdgTargetIds: [...(row.sdgTargetIds || [])].sort(),
+})),
   };
 };
 const downloadPreviousDiagramPdfBeforeRegenerate = async () => {
@@ -337,26 +347,28 @@ const saveEditingField = () => {
 //   return true;
 // };
 const validateDiagramRequirements = () => {
+  // const missingRequired = impactRows.some((row) => {
+  //   if (row.hierarchyLevel === "OUTPUT") {
+  //     return !row.resultStatement.trim();
+  //   }
+
+  //   const rowId = row.id || "";
+
+  //   return (
+  //     !row.hierarchyLevel ||
+  //     !row.resultStatement.trim() ||
+  //     !selectedSDGs[rowId] ||
+  //     !sdgTargets[rowId] ||
+  //     sdgTargets[rowId].length === 0
+  //   );
+  // });
   const missingRequired = impactRows.some((row) => {
-    if (row.hierarchyLevel === "OUTPUT") {
-      return !row.resultStatement.trim();
-    }
-
-    const rowId = row.id || "";
-
-    return (
-      !row.hierarchyLevel ||
-      !row.resultStatement.trim() ||
-      !selectedSDGs[rowId] ||
-      !sdgTargets[rowId] ||
-      sdgTargets[rowId].length === 0
-    );
+    return !row.hierarchyLevel || !row.resultStatement.trim();
   });
-
   if (missingRequired) {
     alert(
       "To generate the diagram:\n" +
-        "- Impact rows must have Objective Level, Result Statement, SDG, and at least one SDG Target.\n" +
+        "- Impact rows must have Objective Level and a Result Statement.\n" +
         "- Deliverables only need a Description."
     );
     return false;
@@ -404,7 +416,45 @@ useEffect(() => {
     document.removeEventListener('mousedown', handleClickOutside);
   };
 }, [editingField]);
+useEffect(() => {
+  if (!router.isReady || !projectIdStr) return;
 
+  const fetchFreeSdgTargets = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/project-sdg-targets/${projectIdStr}`, {
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      const grouped: FreeSdgRow[] = [];
+
+      data.forEach((item: any) => {
+        const existing = grouped.find((row) => row.sdgId === item.sdgId);
+
+        if (existing) {
+          existing.sdgTargetIds.push(item.sdgTargetId);
+        } else {
+          grouped.push({
+            id: `free-${item.sdgId}`,
+            sdgId: item.sdgId,
+            sdgTargetIds: [item.sdgTargetId],
+          });
+        }
+      });
+
+      setFreeSdgRows(
+        grouped.length > 0
+          ? grouped
+          : [{ id: `temp-free-${Date.now()}`, sdgId: null, sdgTargetIds: [] }]
+      );
+    } catch {
+      setFreeSdgRows([{ id: `temp-free-${Date.now()}`, sdgId: null, sdgTargetIds: [] }]);
+    }
+  };
+
+  fetchFreeSdgTargets();
+}, [router.isReady, projectIdStr, API_BASE]);
 useEffect(() => {
 //   if (!projectId || typeof projectId !== 'string') {
 // setError('Invalid or missing project ID.'); 
@@ -718,7 +768,43 @@ const deleteAssumptionOrActivity = async (index: number) => {
   const handleTargetChange = (rowId: string, newIds: string[]) => {
     setSdgTargets((prev) => ({ ...prev, [rowId]: newIds }));
   };
+const addFreeSdgRow = () => {
+  setFreeSdgRows((prev) => [
+    ...prev,
+    {
+      id: `temp-free-${Date.now()}`,
+      sdgId: null,
+      sdgTargetIds: [],
+    },
+  ]);
+};
 
+const deleteFreeSdgRow = (index: number) => {
+  setFreeSdgRows((prev) => prev.filter((_, i) => i !== index));
+};
+
+const updateFreeSdg = (index: number, sdgId: number | null) => {
+  setFreeSdgRows((prev) => {
+    const updated = [...prev];
+    updated[index] = {
+      ...updated[index],
+      sdgId,
+      sdgTargetIds: [],
+    };
+    return updated;
+  });
+};
+
+const updateFreeSdgTargets = (index: number, targetIds: string[]) => {
+  setFreeSdgRows((prev) => {
+    const updated = [...prev];
+    updated[index] = {
+      ...updated[index],
+      sdgTargetIds: targetIds,
+    };
+    return updated;
+  });
+};
 const saveAll = async (validateForDiagram: boolean = false) => {
 // if (validateForDiagram) {
 //   const missingRequired = impactRows.some((row) => {
@@ -739,26 +825,28 @@ const saveAll = async (validateForDiagram: boolean = false) => {
 // }
 
 if (validateForDiagram) {
-  const missingRequired = impactRows.some((row) => {
-    if (row.hierarchyLevel === "OUTPUT") {
-      return !row.resultStatement.trim();
-    }
+  // const missingRequired = impactRows.some((row) => {
+  //   if (row.hierarchyLevel === "OUTPUT") {
+  //     return !row.resultStatement.trim();
+  //   }
 
-    const rowId = row.id || "";
+  //   const rowId = row.id || "";
 
-    return (
-      !row.hierarchyLevel ||
-      !row.resultStatement.trim() ||
-      !selectedSDGs[rowId] ||
-      !sdgTargets[rowId] ||
-      sdgTargets[rowId].length === 0
-    );
+  //   return (
+  //     !row.hierarchyLevel ||
+  //     !row.resultStatement.trim() ||
+  //     !selectedSDGs[rowId] ||
+  //     !sdgTargets[rowId] ||
+  //     sdgTargets[rowId].length === 0
+  //   );
+  // });
+const missingRequired = impactRows.some((row) => {
+    return !row.hierarchyLevel || !row.resultStatement.trim();
   });
-
   if (missingRequired) {
     alert(
       "To generate the diagram:\n" +
-        "- Impact rows must have Objective Level, Result Statement, SDG, and at least one SDG Target.\n" +
+        "- Impact rows must have Objective Level and a Result Statement.\n" +
         "- Deliverables only need a Description."
     );
     return false;
@@ -830,7 +918,11 @@ if (tempId.startsWith('temp-')) {
 //     sdgId
 //   })
 // });
-if (row.hierarchyLevel !== "OUTPUT") {
+if (
+  row.hierarchyLevel !== "OUTPUT" &&
+  selectedSDGs[savedRowId] &&
+  (sdgTargets[savedRowId] || []).length > 0
+) {
   const targetIds = sdgTargets[savedRowId] || [];
   const sdgId = selectedSDGs[savedRowId];
 
@@ -926,7 +1018,21 @@ for (let i = 0; i < stakeholders.length; i++) {
   }
 }
 
+const validFreeSdgRows = freeSdgRows
+  .filter((row) => row.sdgId && row.sdgTargetIds.length > 0)
+  .map((row) => ({
+    sdgId: row.sdgId as number,
+    sdgTargetIds: row.sdgTargetIds,
+  }));
 
+await fetch(`${API_BASE}/api/project-sdg-targets/${projectIdStr}`, {
+  method: "PUT",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    targets: validFreeSdgRows,
+  }),
+});
 
     alert('Saved successfully');
     // router.reload();
@@ -1139,7 +1245,7 @@ useEffect(() => {
   const current = snapshotString();
   setIsDirty(current !== baselineSnapshotRef.current);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [impactRows, selectedSDGs, sdgTargets, risks, assumptionsAndActivities, stakeholders]);
+}, [impactRows, selectedSDGs, sdgTargets, risks, assumptionsAndActivities, stakeholders, freeSdgRows]);
 
 // if (loading) return <p>Loading...</p>;
 // if (isInvalidId) return <p style={{ color: 'red' }}>Invalid Project ID</p>;
@@ -1148,9 +1254,9 @@ if (!router.isReady) return <p>Loading...</p>;
 if (!projectIdStr) return <p style={{ color: "red" }}>Invalid Project ID</p>;
 if (error) return <p style={{ color: "red" }}>{error}</p>;
 if (loading) return <p>Loading...</p>;
-const indicatorRows = impactRows.filter(
-  (row) => row.hierarchyLevel !== "OUTPUT"
-);
+const indicatorRows = impactRows
+  .map((row, originalIndex) => ({ ...row, originalIndex }))
+  .filter((row) => row.hierarchyLevel !== "OUTPUT");
 
 const deliverableRows = impactRows
   .map((row, originalIndex) => ({ ...row, originalIndex }))
@@ -1296,13 +1402,13 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
   </span>
 </th>
                         <th className={styles.tooltipHeader}>
-  SDG <span style={{ color: "#ffffffff" }}>*</span>
+  SDG 
   <span className={styles.tooltipText}>
     Sustainable Development Goals (SDGs) address the global challenges we face, including those related to poverty, inequality, climate change, environmental degradation, peace and justice.
   </span>
 </th>
                         <th className={styles.tooltipHeader}>
-  SDG Target <span style={{ color: "#ffffffff" }}>*</span>
+  SDG Target 
   <span className={styles.tooltipText}>
     An SDG target is a specific, measurable objective linked to one of the Sustainable Development Goals (SDGs) that defines what we aim to achieve by a set date (often 2030). Examples for the targets can be found in the useful resources section. 
   </span>
@@ -1311,8 +1417,8 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
           </tr>
         </thead>
         <tbody>
-          {indicatorRows.map((row, index) => (
-            <tr key={row.id || index}>
+         {indicatorRows.map((row) => (
+            <tr key={row.id }>
               {([
                 'hierarchyLevel',
                 'resultStatement',
@@ -1325,7 +1431,7 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
 {field === 'hierarchyLevel' ? (
 <select
   value={row.hierarchyLevel}
-  onChange={(e) => handleRowChange(index, 'hierarchyLevel', e.target.value)}
+  onChange={(e) => handleRowChange(row.originalIndex, 'hierarchyLevel', e.target.value)}
   style={{
     height: "36px",
     padding: "4px 36px 4px 12px", 
@@ -1372,7 +1478,7 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
     const rect = (e.target as HTMLElement).getBoundingClientRect();
     setEditingField({
       section: 'impact',
-      index,
+      index: row.originalIndex,
       field,
       value: row[field],
       anchorRect: rect,
@@ -1444,7 +1550,7 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
 </td>
 
               <td>
-                <button className={styles.iconButton} onClick={() => deleteRow(index)}>
+                <button className={styles.iconButton} onClick={() => deleteRow(row.originalIndex)}>
                   ×
                 </button>
               </td>
@@ -1832,6 +1938,118 @@ To better understand how to assess or categorize risks, refer to the <a href="/u
       </svg>
     </button>
   </div>
+  <div className={styles.sectionHeader}>
+  <h1 className={styles.Title}>Additional SDG Targets</h1>
+
+  <p className={styles.note}>
+    Add SDG targets that are relevant to the project.
+    
+  </p>
+</div>
+
+<div className={styles.tableWrapper}>
+  <table className={styles.softTable}>
+    <thead>
+      <tr>
+        <th>SDG</th>
+        <th>SDG Target</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {freeSdgRows.map((row, index) => (
+        <tr key={row.id || index}>
+          <td>
+            <select
+              value={row.sdgId ?? ""}
+              onChange={(e) =>
+                updateFreeSdg(
+                  index,
+                  e.target.value ? parseInt(e.target.value) : null
+                )
+              }
+              style={{
+                height: "36px",
+                padding: "0 25px 0 12px",
+                fontSize: "12px",
+                lineHeight: "1.5",
+                border: "1px solid #ccc",
+                borderRadius: "8px",
+                backgroundColor: "#fff",
+                appearance: "none",
+                WebkitAppearance: "none",
+                MozAppearance: "none",
+                backgroundImage: `url("data:image/svg+xml;utf8,<svg fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><polyline points='6 9 12 15 18 9'/></svg>")`,
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "right 12px center",
+                backgroundSize: "16px",
+                width: "100%",
+                boxSizing: "border-box",
+                fontFamily: "inherit",
+                cursor: "pointer",
+              }}
+            >
+              <option value="">-- Select --</option>
+              {[...allSDGs]
+                .sort((a, b) => Number(a.code) - Number(b.code))
+                .map((sdg) => (
+                  <option key={sdg.id} value={sdg.id}>
+                    {sdg.code} - {sdg.name}
+                  </option>
+                ))}
+            </select>
+          </td>
+
+          <td>
+            {row.sdgId ? (
+              <SDGDropdown
+                allTargets={allTargets.filter((t) => t.sdgId === row.sdgId)}
+                selectedTargetIds={row.sdgTargetIds}
+                onChange={(ids) => updateFreeSdgTargets(index, ids)}
+              />
+            ) : (
+              <div style={{ height: "38px" }}></div>
+            )}
+          </td>
+
+          <td>
+            <button
+              className={styles.iconButton}
+              onClick={() => deleteFreeSdgRow(index)}
+            >
+              ×
+            </button>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<div className={styles.tableActions}>
+  <button
+    title="Add SDG Target"
+    className={styles.addCircleButton}
+    onClick={addFreeSdgRow}
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z"
+        stroke="#111730"
+        strokeWidth="1.5"
+        fill="none"
+      />
+      <path d="M8 12H16" stroke="#111730" strokeWidth="1.5" />
+      <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
+    </svg>
+  </button>
+</div>
 </div>
       {/* Assumptions & Activities */}
       {/* <div className={styles.column}>

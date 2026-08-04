@@ -266,21 +266,67 @@ useEffect(() => {
     if (!projectId || typeof projectId !== 'string') return;
 
 
+// const fetchTargets = async () => {
+//   try {
+//     const res = await axios.get<SDGTarget[]>(
+//       `/api/project/${projectId}/sdg-targets`, { withCredentials: true } 
+//     );
+//     setTargets(res.data);
+//     return res;
+//   } catch (error) {
+//     // console.error("Failed to fetch SDG targets:", error);
+//     alert("Something went wrong while loading targets. Please refresh or try again.");
+
+//   }
+// };
+
 const fetchTargets = async () => {
   try {
-    const res = await axios.get<SDGTarget[]>(
-      `/api/project/${projectId}/sdg-targets`, { withCredentials: true } 
-    );
-    setTargets(res.data);
-    return res;
-  } catch (error) {
-    // console.error("Failed to fetch SDG targets:", error);
-    alert("Something went wrong while loading targets. Please refresh or try again.");
+    const [impactTargetsRes, freeTargetsRes] = await Promise.all([
+      axios.get<SDGTarget[]>(
+        `${process.env.NEXT_PUBLIC_API_BASE}/api/project/${projectId}/sdg-targets`,
+        { withCredentials: true }
+      ),
+      axios.get<any[]>(
+        `${process.env.NEXT_PUBLIC_API_BASE}/api/project-sdg-targets/${projectId}`,
+        { withCredentials: true }
+      ),
+    ]);
 
+    const impactTargets = impactTargetsRes.data || [];
+
+    const freeTargets: SDGTarget[] = (freeTargetsRes.data || []).map((item: any) => ({
+      id: item.sdgTarget.id,
+      code: item.sdgTarget.code,
+      title: item.sdgTarget.title,
+      sdgId: item.sdgId,
+      sdg: {
+        code: item.sdg.code,
+        name: item.sdg.name,
+        colorHex: item.sdg.colorHex,
+      },
+    }));
+
+    const combinedTargets = [...impactTargets, ...freeTargets];
+
+    const uniqueTargets = Array.from(
+      new Map(combinedTargets.map((target) => [target.id, target])).values()
+    );
+
+    const sortedTargets = uniqueTargets.sort((a, b) => {
+      const [aMajor, aMinor] = a.code.split(".").map(Number);
+      const [bMajor, bMinor] = b.code.split(".").map(Number);
+      return aMajor !== bMajor ? aMajor - bMajor : aMinor - bMinor;
+    });
+
+    setTargets(sortedTargets);
+
+    return { data: sortedTargets };
+  } catch {
+    alert("Something went wrong while loading targets. Please refresh or try again.");
+    return { data: [] };
   }
 };
-
-
 const fetchMatrix = async () => {
   try {
     const res = await axios.get<MatrixEntry[]>(
