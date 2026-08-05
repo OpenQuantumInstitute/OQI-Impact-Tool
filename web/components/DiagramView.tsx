@@ -13,7 +13,8 @@ import ReactFlow, {
   OnNodesChange,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import html2canvas from "html2canvas";
+// import html2canvas from "html2canvas";
+import { toPng } from "html-to-image";
 import jsPDF from "jspdf";
 import { useRef } from "react";
 import { ReactFlowProvider } from "reactflow";
@@ -97,49 +98,84 @@ const buildDiagramPdfBlob = async (): Promise<Blob> => {
 
   const element = diagramOnlyRef.current;
 
-  const hiddenElements = element.querySelectorAll(".no-export");
-  hiddenElements.forEach((el) => ((el as HTMLElement).style.display = "none"));
+  const hiddenElements = Array.from(
+    element.querySelectorAll<HTMLElement>(".no-export")
+  );
 
-  const scrollWidth = element.scrollWidth;
-  const scrollHeight = element.scrollHeight;
+  hiddenElements.forEach((el) => {
+    el.style.display = "none";
+  });
+
   const originalStyle = element.getAttribute("style") || "";
 
-  element.style.width = `${scrollWidth}px`;
-  element.style.height = `${scrollHeight}px`;
+  try {
+    const exportWidth = element.scrollWidth;
+    const exportHeight = element.scrollHeight;
 
-  await new Promise((r) => setTimeout(r, 100));
+    element.style.width = `${exportWidth}px`;
+    element.style.height = `${exportHeight}px`;
 
-  const canvas = await html2canvas(element, {
-    backgroundColor: "#ffffff",
-    useCORS: true,
-    width: scrollWidth,
-    height: scrollHeight,
-    scale: 3,
-  });
 
-  element.setAttribute("style", originalStyle);
-  hiddenElements.forEach((el) => ((el as HTMLElement).style.display = ""));
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
 
-  const imgData = canvas.toDataURL("image/png");
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
-  const pdf = new jsPDF({
-    orientation: "landscape",
-    unit: "mm",
-    format: "a3",
-  });
+const imgData = await toPng(element, {
+  backgroundColor: "#ffffff",
+  width: exportWidth,
+  height: exportHeight,
+  pixelRatio: 3,
+  cacheBust: true,
+  skipFonts: true,
+  filter: (node) => {
+    if (!(node instanceof HTMLElement)) return true;
+    return !node.classList.contains("no-export");
+  },
+});
 
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: "a3",
+    });
 
-  const ratio = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
-  const imgWidth = canvas.width * ratio;
-  const imgHeight = canvas.height * ratio;
-  const x = (pageWidth - imgWidth) / 2;
-  const y = (pageHeight - imgHeight) / 2;
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
 
-  pdf.addImage(imgData, "PNG", x, y, imgWidth, imgHeight);
+    const ratio = Math.min(
+      pageWidth / exportWidth,
+      pageHeight / exportHeight
+    );
 
-  return pdf.output("blob");
+    const imgWidth = exportWidth * ratio;
+    const imgHeight = exportHeight * ratio;
+
+    const x = (pageWidth - imgWidth) / 2;
+    const y = (pageHeight - imgHeight) / 2;
+
+    pdf.addImage(
+      imgData,
+      "PNG",
+      x,
+      y,
+      imgWidth,
+      imgHeight,
+      undefined,
+      "FAST"
+    );
+
+    return pdf.output("blob");
+  } finally {
+    element.setAttribute("style", originalStyle);
+
+    hiddenElements.forEach((el) => {
+      el.style.display = "";
+    });
+  }
 };
 
 // const exportAsPDF = async () => {

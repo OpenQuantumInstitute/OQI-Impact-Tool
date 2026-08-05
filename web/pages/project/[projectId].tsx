@@ -34,6 +34,7 @@ interface Stakeholder {
 
 interface ImpactRow {
   id?: string;
+  uiId?: string;
   hierarchyLevel: string;
   resultStatement: string;
   indicator: string;
@@ -65,10 +66,17 @@ type AssumptionOrActivityType = 'ASSUMPTION' | 'ACTIVITY';
 
 interface AssumptionOrActivity {
   id?: string;
+  uiId?: string;
   type: AssumptionOrActivityType;
   text: string;
 }
-
+type DeliverableActivityRow = {
+  uiId: string;
+  kind: "DELIVERABLE" | "ACTIVITY";
+  text: string;
+  originalIndex: number;
+  id?: string;
+};
 export default function ProjectDetailPage() {
   const router = useRouter();
   const { projectId } = router.query;
@@ -193,6 +201,8 @@ useEffect(() => {
   const [allSDGs, setAllSDGs] = useState<SDG[]>([]);
 const [risks, setRisks] = useState<Risk[]>([])
 const [assumptionsAndActivities, setAssumptionsAndActivities] = useState<AssumptionOrActivity[]>([]);
+const [deliverableActivityOrder, setDeliverableActivityOrder] =
+  useState<string[]>([]);
 const [stakeholders, setStakeholders] = useState<Stakeholder[]>([])
 const [showInstructions, setShowInstructions] = useState(true); //  new
 const hasLockRef = useRef(false);
@@ -1250,6 +1260,31 @@ useEffect(() => {
 // if (loading) return <p>Loading...</p>;
 // if (isInvalidId) return <p style={{ color: 'red' }}>Invalid Project ID</p>;
 // if (error) return <p style={{ color: 'red' }}>{error}</p>;
+useEffect(() => {
+  const currentIds = [
+    ...impactRows
+      .filter((row) => row.hierarchyLevel === "OUTPUT")
+      .map((row, index) => row.uiId ?? `deliverable-${row.id ?? index}`),
+
+    ...assumptionsAndActivities
+      .filter((item) => item.type === "ACTIVITY")
+      .map((item, index) => item.uiId ?? `activity-${item.id ?? index}`),
+  ];
+
+  setDeliverableActivityOrder((previousOrder) => {
+    // Keep existing rows in their current displayed positions.
+    const existingIds = previousOrder.filter((id) =>
+      currentIds.includes(id)
+    );
+
+    // Append only genuinely new rows.
+    const newIds = currentIds.filter(
+      (id) => !existingIds.includes(id)
+    );
+
+    return [...existingIds, ...newIds];
+  });
+}, [impactRows, assumptionsAndActivities]);
 if (!router.isReady) return <p>Loading...</p>;
 if (!projectIdStr) return <p style={{ color: "red" }}>Invalid Project ID</p>;
 if (error) return <p style={{ color: "red" }}>{error}</p>;
@@ -1270,8 +1305,11 @@ const assumptionRows = assumptionsAndActivities
   .map((item, originalIndex) => ({ ...item, originalIndex }))
   .filter((item) => item.type === "ASSUMPTION");
 
-const deliverablesAndActivitiesRows = [
+
+
+const unorderedDeliverablesAndActivitiesRows: DeliverableActivityRow[] = [
   ...deliverableRows.map((row) => ({
+    uiId: row.uiId ?? `deliverable-${row.id ?? row.originalIndex}`,
     kind: "DELIVERABLE" as const,
     text: row.resultStatement,
     originalIndex: row.originalIndex,
@@ -1279,31 +1317,27 @@ const deliverablesAndActivitiesRows = [
   })),
 
   ...activityRows.map((item) => ({
+    uiId: item.uiId ?? `activity-${item.id ?? item.originalIndex}`,
     kind: "ACTIVITY" as const,
     text: item.text,
     originalIndex: item.originalIndex,
     id: item.id,
   })),
 ];
-// const saveEditingField = () => {
-//   if (!editingField) return;
-//   const { section, index, field, value } = editingField;
 
-//   if (section === 'impact') {
-//     handleRowChange(index, field as keyof ImpactRow, value);
-//   } else if (section === 'risk') {
-//     handleRiskChange(index, field as keyof Risk, value);
-//   } else if (section === 'assumption') {
-//     const updated = [...assumptionsAndActivities];
-//     updated[index].text = value;
-//     setAssumptionsAndActivities(updated);
-//   } else if (section === 'stakeholder') {
-//     updateStakeholderField(index, field as keyof Stakeholder, value);
-//   }
+const deliverablesAndActivitiesRows =
+  deliverableActivityOrder.length === 0
+    ? unorderedDeliverablesAndActivitiesRows
+    : [...unorderedDeliverablesAndActivitiesRows].sort((a, b) => {
+        const aIndex = deliverableActivityOrder.indexOf(a.uiId);
+        const bIndex = deliverableActivityOrder.indexOf(b.uiId);
 
-//   setEditingField(null);
-// };
+        if (aIndex === -1 && bIndex === -1) return 0;
+        if (aIndex === -1) return 1;
+        if (bIndex === -1) return -1;
 
+        return aIndex - bIndex;
+      });
 
 return (
   <div className={styles.container}>
@@ -1807,50 +1841,76 @@ To better understand how to assess or categorize risks, refer to the <a href="/u
 
       <tbody>
         {deliverablesAndActivitiesRows.map((item) => (
-          <tr key={`${item.kind}-${item.id}`}>
+          <tr key={item.uiId}>
             <td>
               <select
                 value={item.kind}
                 className={styles.readonlyInput}
-                onChange={(e) => {
-                  const newType = e.target.value as "DELIVERABLE" | "ACTIVITY";
+onChange={(e) => {
+  const newType = e.target.value as "DELIVERABLE" | "ACTIVITY";
 
-                  if (item.kind === newType) return;
+  if (item.kind === newType) return;
 
-                  if (item.kind === "DELIVERABLE" && newType === "ACTIVITY") {
-                    const oldRow = impactRows[item.originalIndex];
+  // Deliverable -> Activity
+  if (
+    item.kind === "DELIVERABLE" &&
+    newType === "ACTIVITY"
+  ) {
+    const oldRow = impactRows[item.originalIndex];
 
-                    setAssumptionsAndActivities((prev = []) => [
-                      ...prev,
-                      {
-                        type: "ACTIVITY",
-                        text: oldRow.resultStatement,
-                      },
-                    ]);
+    setAssumptionsAndActivities((prev) => [
+      ...prev,
+      {
+        type: "ACTIVITY",
+        text: oldRow.resultStatement,
+        uiId: item.uiId,
+      },
+    ]);
 
-                    deleteRow(item.originalIndex);
-                  }
+    setImpactRows((prev) =>
+      prev.filter((_, index) => index !== item.originalIndex)
+    );
+  }
 
-                  if (item.kind === "ACTIVITY" && newType === "DELIVERABLE") {
-                    const oldActivity = assumptionsAndActivities[item.originalIndex];
-                    const newId = `temp-${Date.now()}`;
+  // Activity -> Deliverable
+  if (
+    item.kind === "ACTIVITY" &&
+    newType === "DELIVERABLE"
+  ) {
+    const oldActivity =
+      assumptionsAndActivities[item.originalIndex];
 
-                    setImpactRows((prev) => [
-                      ...prev,
-                      {
-                        id: newId,
-                        hierarchyLevel: "OUTPUT",
-                        resultStatement: oldActivity.text,
-                        indicator: "",
-                        indicatorDefinition: "",
-                        meansOfMeasurement: "",
-                        baseline: "",
-                      },
-                    ]);
+    const newId = `temp-${Date.now()}`;
 
-                    deleteAssumptionOrActivity(item.originalIndex);
-                  }
-                }}
+    setImpactRows((prev) => [
+      ...prev,
+      {
+        id: newId,
+        uiId: item.uiId,
+        hierarchyLevel: "OUTPUT",
+        resultStatement: oldActivity.text,
+        indicator: "",
+        indicatorDefinition: "",
+        meansOfMeasurement: "",
+        baseline: "",
+      },
+    ]);
+
+    setSelectedSDGs((prev) => ({
+      ...prev,
+      [newId]: null,
+    }));
+
+    setSdgTargets((prev) => ({
+      ...prev,
+      [newId]: [],
+    }));
+
+    setAssumptionsAndActivities((prev) =>
+      prev.filter((_, index) => index !== item.originalIndex)
+    );
+  }
+}}
               >
                 <option value="DELIVERABLE">Deliverable</option>
                 <option value="ACTIVITY">Activity</option>
@@ -1911,15 +1971,27 @@ To better understand how to assess or categorize risks, refer to the <a href="/u
     <button
       title="Add Deliverable or Activity"
       className={styles.addCircleButton}
-      onClick={() =>
-        setAssumptionsAndActivities((prev = []) => [
-          ...prev,
-          {
-            type: "ACTIVITY",
-            text: "",
-          },
-        ])
-      }
+onClick={() => {
+  const uiId = `row-${Date.now()}`;
+
+  setDeliverableActivityOrder((previousOrder) => {
+    const currentDisplayedOrder =
+      previousOrder.length > 0
+        ? previousOrder
+        : deliverablesAndActivitiesRows.map((row) => row.uiId);
+
+    return [...currentDisplayedOrder, uiId];
+  });
+
+  setAssumptionsAndActivities((prev) => [
+    ...prev,
+    {
+      type: "ACTIVITY",
+      text: "",
+      uiId,
+    },
+  ]);
+}}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
