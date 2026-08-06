@@ -140,45 +140,67 @@ const exportMatrixAsCSV = () => {
   URL.revokeObjectURL(url);
 };
 const buildMatrixPdfBlob = async (): Promise<Blob> => {
-  const input = document.getElementById('matrix-table-wrapper');
+  const input = document.getElementById("matrix-export-wrapper");
+
   if (!input) {
     throw new Error("Matrix element not found.");
   }
 
-  const canvas = await html2canvas(input, {
-    scale: 2,
-    backgroundColor: "#ffffff",
-  });
+  const wasScaleOpen = showScale;
 
-  const imgData = canvas.toDataURL('image/png');
+  try {
+    // Force the Interaction Scale open for the PDF.
+    if (!wasScaleOpen) {
+      setShowScale(true);
 
-  const pdf = new jsPDF({
-    orientation: 'landscape',
-    unit: 'mm',
-    format: 'a4'
-  });
+      // Wait for React to render the expanded legend.
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => resolve());
+        });
+      });
+    }
 
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
+    const canvas = await html2canvas(input, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+    });
 
-  const canvasAspectRatio = canvas.width / canvas.height;
-  const maxWidth = pageWidth - 20;
-  const maxHeight = pageHeight - 20;
+    const imgData = canvas.toDataURL("image/png");
 
-  let imgWidth = maxWidth;
-  let imgHeight = imgWidth / canvasAspectRatio;
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: "a4",
+    });
 
-  if (imgHeight > maxHeight) {
-    imgHeight = maxHeight;
-    imgWidth = imgHeight * canvasAspectRatio;
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    const canvasAspectRatio = canvas.width / canvas.height;
+    const maxWidth = pageWidth - 20;
+    const maxHeight = pageHeight - 20;
+
+    let imgWidth = maxWidth;
+    let imgHeight = imgWidth / canvasAspectRatio;
+
+    if (imgHeight > maxHeight) {
+      imgHeight = maxHeight;
+      imgWidth = imgHeight * canvasAspectRatio;
+    }
+
+    const x = (pageWidth - imgWidth) / 2;
+    const y = (pageHeight - imgHeight) / 2;
+
+    pdf.addImage(imgData, "PNG", x, y, imgWidth, imgHeight);
+
+    return pdf.output("blob");
+  } finally {
+    // Return the page to the user's original state.
+    if (!wasScaleOpen) {
+      setShowScale(false);
+    }
   }
-
-  const x = (pageWidth - imgWidth) / 2;
-  const y = (pageHeight - imgHeight) / 2;
-
-  pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
-
-  return pdf.output('blob');
 };
 
 const exportMatrixAsPDF = async () => {
@@ -527,14 +549,7 @@ const stats = {
 
   return (
   <div className={styles.container}>
-    {/* <div className={styles.instructions}>
-      <h2 className="font-bold text-lg mb-2">Instructions</h2>
-      <ol className="list-decimal list-inside text-sm">
-        <li>Click a cell to select interaction score and rationale.</li>
-        <li>Save the chosen score and explanation.</li>
-        <li>Option to export as pdf.</li>
-      </ol>
-    </div> */}
+
     <div className={styles.instructionsWrapper}>
   <button
     type="button"
@@ -587,7 +602,7 @@ Refer to the <a href="/user-guide" target="_blank" rel="noopener noreferrer">
 
 </p>
 
-    <div className={styles.flexRow}>
+    <div id="matrix-export-wrapper" className={styles.flexRow}>
       <div id="matrix-table-wrapper" className="w-full flex justify-center">
         <table className={styles.matrixTable}>
           <thead>
@@ -772,7 +787,10 @@ Refer to the <a href="/user-guide" target="_blank" rel="noopener noreferrer">
   </div>
 
   
-   <div className={styles.statsAccordion}>
+   <div
+  className={styles.statsAccordion}
+  data-html2canvas-ignore="true"
+>
     <button
       className={styles.statsAccordionHeader}
       onClick={() => setShowStats(prev => !prev)}
@@ -884,17 +902,8 @@ Refer to the <a href="/user-guide" target="_blank" rel="noopener noreferrer">
           Export as PDF
         </button> */}
         <div className="actionIconBar">
-          <button className="actionIcon" title="Export as PDF"
-    onClick={exportMatrixAsPDF}>
-    <i className="uil uil-import"></i>
-  </button>
-{/* <button
-  className="actionIcon"
-  title="Export as CSV"
-  onClick={exportMatrixAsCSV}
->
-  <i className="uil uil-import"></i>
-</button> */}
+
+
 
   <button
     className="actionIcon"
@@ -937,6 +946,10 @@ Refer to the <a href="/user-guide" target="_blank" rel="noopener noreferrer">
              L128,149.333333 L192,149.333333 Z"/>
   </svg>
 </button>
+          <button className="actionIcon" title="Export as PDF"
+    onClick={exportMatrixAsPDF}>
+    <i className="uil uil-import"></i>
+  </button>
 </div>
 
 {modalOpen && selectedPair && (

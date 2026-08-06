@@ -1118,33 +1118,8 @@ return (
 
 <div className="actionIconBar">
 
-  {/* Export PDF */}
-  {/* <button className="actionIcon" title="Export as PDF" onClick={exportAsPDF}>
-    <svg 
-      width="22" height="22" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="white" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round"
-    >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  </button> */}
-  {/* <button className="actionIcon" title="Export as PDF"
-    onClick={exportAsPDF}>
-    <i className="uil uil-import"></i>
-  </button> */}
-  <button
-  className="actionIcon"
-  title="Export as PDF"
-  onClick={() => exportAsPDF()}
->
-  <i className="uil uil-import"></i>
-</button>
+
+
   {/* Edit Input */}
   <button
     className="actionIcon"
@@ -1184,7 +1159,13 @@ return (
   </svg>
 
 </button>
-
+  <button
+  className="actionIcon"
+  title="Export as PDF"
+  onClick={() => exportAsPDF()}
+>
+  <i className="uil uil-import"></i>
+</button>
 </div>
 
       {error && <p style={{ color: "red", marginBottom: "1rem" }}>{error}</p>}

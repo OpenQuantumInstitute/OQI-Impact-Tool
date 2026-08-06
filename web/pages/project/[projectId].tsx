@@ -1724,96 +1724,7 @@ To better understand how to assess or categorize risks, refer to the <a href="/u
   </svg>
 </button>
         </div>
-        <div className={styles.sectionHeader}>
-    <h1 className={styles.Title}>Assumptions</h1>
-
-    <p className={styles.note}>
-      Add the conditions that must hold true for the project logic to succeed.
-    </p>
-  </div>
-
-  <div className={styles.tableWrapper}>
-    <table className={`${styles.softTable} ${styles.assumptionsTable}`}>
-      <thead>
-        <tr>
-          <th>Description</th>
-          <th></th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {assumptionRows.map((item) => (
-          <tr key={item.id || item.originalIndex}>
-            <td style={{ width: "100%" }}>
-              <input
-                value={item.text}
-                placeholder="Describe assumption..."
-                readOnly
-                onClick={(e) => {
-                  const rect = (e.target as HTMLElement).getBoundingClientRect();
-
-                  setEditingField({
-                    section: "assumption",
-                    index: item.originalIndex,
-                    field: "text",
-                    value: item.text,
-                    anchorRect: rect,
-                  });
-                }}
-                className={`${styles.readonlyInput} ${styles.assumptionInput}`}
-                
-                style={{ width: "100%" }}
-              />
-            </td>
-
-            <td>
-              <button
-                className={styles.iconButton}
-                onClick={() =>
-                  deleteAssumptionOrActivity(item.originalIndex)
-                }
-              >
-                ×
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-
-  <div className={styles.tableActions}>
-<button
-  title="Add Assumption"
-  className={styles.addCircleButton}
-  onClick={() =>
-    setAssumptionsAndActivities((prev = []) => [
-      ...prev,
-      {
-        type: "ASSUMPTION",
-        text: "",
-      },
-    ])
-  }
->
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-  >
-    <path
-      d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z"
-      stroke="#111730"
-      strokeWidth="1.5"
-      fill="none"
-    />
-    <path d="M8 12H16" stroke="#111730" strokeWidth="1.5" />
-    <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
-  </svg>
-</button>
-    
-  </div>
+        
       </div>
 <div className={styles.column}>
   <div className={styles.sectionHeader}>
@@ -2010,118 +1921,7 @@ onClick={() => {
       </svg>
     </button>
   </div>
-  <div className={styles.sectionHeader}>
-  <h1 className={styles.Title}>Additional SDG Targets</h1>
-
-  <p className={styles.note}>
-    Add SDG targets that are relevant to the project.
-    
-  </p>
-</div>
-
-<div className={styles.tableWrapper}>
-  <table className={styles.softTable}>
-    <thead>
-      <tr>
-        <th>SDG</th>
-        <th>SDG Target</th>
-        <th></th>
-      </tr>
-    </thead>
-
-    <tbody>
-      {freeSdgRows.map((row, index) => (
-        <tr key={row.id || index}>
-          <td>
-            <select
-              value={row.sdgId ?? ""}
-              onChange={(e) =>
-                updateFreeSdg(
-                  index,
-                  e.target.value ? parseInt(e.target.value) : null
-                )
-              }
-              style={{
-                height: "36px",
-                padding: "0 25px 0 12px",
-                fontSize: "12px",
-                lineHeight: "1.5",
-                border: "1px solid #ccc",
-                borderRadius: "8px",
-                backgroundColor: "#fff",
-                appearance: "none",
-                WebkitAppearance: "none",
-                MozAppearance: "none",
-                backgroundImage: `url("data:image/svg+xml;utf8,<svg fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><polyline points='6 9 12 15 18 9'/></svg>")`,
-                backgroundRepeat: "no-repeat",
-                backgroundPosition: "right 12px center",
-                backgroundSize: "16px",
-                width: "100%",
-                boxSizing: "border-box",
-                fontFamily: "inherit",
-                cursor: "pointer",
-              }}
-            >
-              <option value="">-- Select --</option>
-              {[...allSDGs]
-                .sort((a, b) => Number(a.code) - Number(b.code))
-                .map((sdg) => (
-                  <option key={sdg.id} value={sdg.id}>
-                    {sdg.code} - {sdg.name}
-                  </option>
-                ))}
-            </select>
-          </td>
-
-          <td>
-            {row.sdgId ? (
-              <SDGDropdown
-                allTargets={allTargets.filter((t) => t.sdgId === row.sdgId)}
-                selectedTargetIds={row.sdgTargetIds}
-                onChange={(ids) => updateFreeSdgTargets(index, ids)}
-              />
-            ) : (
-              <div style={{ height: "38px" }}></div>
-            )}
-          </td>
-
-          <td>
-            <button
-              className={styles.iconButton}
-              onClick={() => deleteFreeSdgRow(index)}
-            >
-              ×
-            </button>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
-
-<div className={styles.tableActions}>
-  <button
-    title="Add SDG Target"
-    className={styles.addCircleButton}
-    onClick={addFreeSdgRow}
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-    >
-      <path
-        d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z"
-        stroke="#111730"
-        strokeWidth="1.5"
-        fill="none"
-      />
-      <path d="M8 12H16" stroke="#111730" strokeWidth="1.5" />
-      <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
-    </svg>
-  </button>
-</div>
+  
 </div>
       {/* Assumptions & Activities */}
       {/* <div className={styles.column}>
@@ -2259,7 +2059,226 @@ If you need more information and help on this, refer to the <a href="/user-guide
         </div>
       </div>
     </div> */}
-    </div>
+</div>
+
+<hr className={styles.horizontalDivider} />
+
+<div className={styles.twoColumnSection}>
+
+  <div className={styles.column}>
+
+     <div className={styles.sectionHeader}>
+    <h1 className={styles.Title}>Assumptions</h1>
+
+    <p className={styles.note}>
+      Add the conditions that must hold true for the project logic to succeed.
+    </p>
+  </div>
+
+  <div className={styles.tableWrapper}>
+    <table className={`${styles.softTable} ${styles.assumptionsTable}`}>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {assumptionRows.map((item) => (
+          <tr key={item.id || item.originalIndex}>
+            <td style={{ width: "100%" }}>
+              <input
+                value={item.text}
+                placeholder="Describe assumption..."
+                readOnly
+                onClick={(e) => {
+                  const rect = (e.target as HTMLElement).getBoundingClientRect();
+
+                  setEditingField({
+                    section: "assumption",
+                    index: item.originalIndex,
+                    field: "text",
+                    value: item.text,
+                    anchorRect: rect,
+                  });
+                }}
+                className={`${styles.readonlyInput} ${styles.assumptionInput}`}
+                
+                style={{ width: "100%" }}
+              />
+            </td>
+
+            <td>
+              <button
+                className={styles.iconButton}
+                onClick={() =>
+                  deleteAssumptionOrActivity(item.originalIndex)
+                }
+              >
+                ×
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div className={styles.tableActions}>
+<button
+  title="Add Assumption"
+  className={styles.addCircleButton}
+  onClick={() =>
+    setAssumptionsAndActivities((prev = []) => [
+      ...prev,
+      {
+        type: "ASSUMPTION",
+        text: "",
+      },
+    ])
+  }
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z"
+      stroke="#111730"
+      strokeWidth="1.5"
+      fill="none"
+    />
+    <path d="M8 12H16" stroke="#111730" strokeWidth="1.5" />
+    <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
+  </svg>
+</button>
+    
+  </div>
+
+  </div>
+
+  <div className={styles.column}>
+
+    <div className={styles.sectionHeader}>
+  <h1 className={styles.Title}>Additional SDG Targets</h1>
+
+  <p className={styles.note}>
+    Add SDG targets that are relevant to the project.
+    
+  </p>
+</div>
+
+<div className={styles.tableWrapper}>
+  <table className={styles.softTable}>
+    <thead>
+      <tr>
+        <th>SDG</th>
+        <th>SDG Target</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {freeSdgRows.map((row, index) => (
+        <tr key={row.id || index}>
+          <td>
+            <select
+              value={row.sdgId ?? ""}
+              onChange={(e) =>
+                updateFreeSdg(
+                  index,
+                  e.target.value ? parseInt(e.target.value) : null
+                )
+              }
+              style={{
+                height: "36px",
+                padding: "0 25px 0 12px",
+                fontSize: "12px",
+                lineHeight: "1.5",
+                border: "1px solid #ccc",
+                borderRadius: "8px",
+                backgroundColor: "#fff",
+                appearance: "none",
+                WebkitAppearance: "none",
+                MozAppearance: "none",
+                backgroundImage: `url("data:image/svg+xml;utf8,<svg fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><polyline points='6 9 12 15 18 9'/></svg>")`,
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "right 12px center",
+                backgroundSize: "16px",
+                width: "100%",
+                boxSizing: "border-box",
+                fontFamily: "inherit",
+                cursor: "pointer",
+              }}
+            >
+              <option value="">-- Select --</option>
+              {[...allSDGs]
+                .sort((a, b) => Number(a.code) - Number(b.code))
+                .map((sdg) => (
+                  <option key={sdg.id} value={sdg.id}>
+                    {sdg.code} - {sdg.name}
+                  </option>
+                ))}
+            </select>
+          </td>
+
+          <td>
+            {row.sdgId ? (
+              <SDGDropdown
+                allTargets={allTargets.filter((t) => t.sdgId === row.sdgId)}
+                selectedTargetIds={row.sdgTargetIds}
+                onChange={(ids) => updateFreeSdgTargets(index, ids)}
+              />
+            ) : (
+              <div style={{ height: "38px" }}></div>
+            )}
+          </td>
+
+          <td>
+            <button
+              className={styles.iconButton}
+              onClick={() => deleteFreeSdgRow(index)}
+            >
+              ×
+            </button>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<div className={styles.tableActions}>
+  <button
+    title="Add SDG Target"
+    className={styles.addCircleButton}
+    onClick={addFreeSdgRow}
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z"
+        stroke="#111730"
+        strokeWidth="1.5"
+        fill="none"
+      />
+      <path d="M8 12H16" stroke="#111730" strokeWidth="1.5" />
+      <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
+    </svg>
+  </button>
+</div>
+
+  </div>
+
+</div>
+
 <hr className={styles.horizontalDivider} />
 
     
@@ -2558,10 +2577,7 @@ Objective level<span style={{ color: "#ffffffff" }}></span>
 </button> */}
 
 
-  <button className="actionIcon" title="Export as Excel"
-    onClick={exportAllToExcel}>
-    <i className="uil uil-import"></i>
-  </button>
+
 
 <button className="actionIcon" title="Edit SDG Interlinkage"
   onClick={() => router.push(`/project/${projectIdStr}/matrix`)}>
@@ -2581,7 +2597,10 @@ Objective level<span style={{ color: "#ffffffff" }}></span>
   </svg>
 
 </button>
-
+  <button className="actionIcon" title="Export as Excel"
+    onClick={exportAllToExcel}>
+    <i className="uil uil-import"></i>
+  </button>
 </div>
 
     
