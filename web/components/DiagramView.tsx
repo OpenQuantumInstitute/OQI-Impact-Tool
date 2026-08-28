@@ -23,7 +23,10 @@ import styles from "../styles/diagram.module.css";
 import Legend from "../components/Legend";
 import { useRouter } from 'next/router';
 import { Handle, Position } from "reactflow";
-
+import {
+  templateProject,
+  isTemplateProject,
+} from "../data/templateProject";
 
 
 type ImpactRow = {
@@ -88,7 +91,7 @@ export default function DiagramView({ projectId }: { projectId: string }) {
 const shouldDownloadPreviousPdf = router.query.downloadPreviousPdf === "1";
 const isDownloadOnlyMode = shouldDownloadPreviousPdf;
 const projectIdStr = projectId; 
-
+const readOnly = isTemplateProject(projectIdStr);
 
 const diagramOnlyRef = useRef<HTMLDivElement>(null);
 const buildDiagramPdfBlob = async (): Promise<Blob> => {
@@ -254,7 +257,7 @@ const [error, setError] = useState<string>('');
 //   })();
 // }, [projectIdStr, router]);
 useEffect(() => {
-  if (!projectIdStr || isDownloadOnlyMode) return;
+  if (!projectIdStr || isDownloadOnlyMode || readOnly) return;
 
   (async () => {
     const res = await fetch(`/api/projects/${projectIdStr}/edit/start`, {
@@ -274,7 +277,7 @@ useEffect(() => {
       router.push("/dashboard");
     }
   })();
-}, [projectIdStr, router, isDownloadOnlyMode]);
+}, [projectIdStr, router, isDownloadOnlyMode, readOnly]);
 // useEffect(() => {
 //   if (!projectIdStr) return;
 
@@ -288,7 +291,7 @@ useEffect(() => {
 //   return () => clearInterval(interval);
 // }, [projectIdStr]);
 useEffect(() => {
-  if (!projectIdStr || isDownloadOnlyMode) return;
+  if (!projectIdStr || isDownloadOnlyMode || readOnly) return;
 
   const interval = setInterval(() => {
     fetch(`/api/projects/${projectIdStr}/edit/ping`, {
@@ -298,7 +301,7 @@ useEffect(() => {
   }, 5_000);
 
   return () => clearInterval(interval);
-}, [projectIdStr,  isDownloadOnlyMode]);
+}, [projectIdStr,  isDownloadOnlyMode, readOnly]);
 // useEffect(() => {
 //   if (!projectIdStr) return;
 
@@ -324,7 +327,7 @@ useEffect(() => {
 //   };
 // }, [projectIdStr , router.events]);
 useEffect(() => {
-  if (!projectIdStr || isDownloadOnlyMode) return;
+  if (!projectIdStr || isDownloadOnlyMode || readOnly) return;
 
   const stop = () => {
     fetch(`/api/projects/${projectIdStr}/edit/stop`, {
@@ -346,7 +349,7 @@ useEffect(() => {
     router.events.off("routeChangeStart", onRouteChangeStart);
     window.removeEventListener("beforeunload", stop);
   };
-}, [projectIdStr, router.events, isDownloadOnlyMode]);
+}, [projectIdStr, router.events, isDownloadOnlyMode, readOnly]);
   useEffect(() => {
     if (!projectId || typeof projectId !== 'string') {
   setError('Invalid or missing project ID.');
@@ -356,38 +359,170 @@ const controller = new AbortController();
 
     const fetchAllData = async () => {
       try {
-        const [
-          impactRes,
-          riskRes,
-          activityRes,
-          assumptionRes,
-          nodePosRes,
-          edgeRes,
-          stakeholderRes,
-        ] = await Promise.all([
- fetch(`/api/impact-rows/${projectId}`, { signal: controller.signal ,credentials: 'include'}),
-        fetch(`/api/risks/project/${projectId}`, { signal: controller.signal ,credentials: 'include',}),
-        fetch(`/api/activities/project/${projectId}`, { signal: controller.signal,credentials: 'include' }),
-        fetch(`/api/assumptions/project/${projectId}`, { signal: controller.signal ,credentials: 'include',}),
-        fetch(`/api/diagram-nodes/${projectId}`, { signal: controller.signal,credentials: 'include', }),
-        fetch(`/api/diagram-edges/${projectId}`, { signal: controller.signal,credentials: 'include', }),
-        fetch(`/api/stakeholders/${projectId}`, { signal: controller.signal ,credentials: 'include',}),
-          
-        ]);
-        if (!impactRes.ok) throw new Error("Failed to fetch impact rows");
-        const impactRows: ImpactRow[] = await impactRes.json();
-        if (!riskRes.ok) throw new Error("Failed to fetch risks");
-        const risks: Risk[] = await riskRes.json();
-        if (!activityRes.ok) throw new Error("Failed to fetch activities");
-        const activities: Activity[] = await activityRes.json();
-         if (!assumptionRes.ok) throw new Error("Failed to fetch assumptions");
-        const assumptions: Assumption[] = await assumptionRes.json();
-         if (!nodePosRes.ok) throw new Error("Failed to fetch nodes");
-        const savedNodes = await nodePosRes.json();
-         if (!edgeRes.ok) throw new Error("Failed to fetch edges");
-        const savedEdges = await edgeRes.json();
-         if (!stakeholderRes.ok) throw new Error("Failed to fetch stakeholders");
-const stakeholders: Stakeholder[] = await stakeholderRes.json();
+let impactRows: ImpactRow[];
+let risks: Risk[];
+let activities: Activity[];
+let assumptions: Assumption[];
+let savedNodes: any[];
+let savedEdges: any[];
+let stakeholders: Stakeholder[];
+
+if (readOnly) {
+  impactRows = templateProject.impactRows.map(
+    (row, index) => ({
+      id: row.id,
+      hierarchyLevel: row.hierarchyLevel,
+      resultStatement: row.resultStatement,
+      orderIndex: index,
+    })
+  );
+
+  risks = templateProject.risks.map((risk) => ({
+    id: risk.id,
+    text: risk.text,
+    hierarchies: risk.hierarchyLevels.map(
+      (hierarchy) => ({
+        hierarchy,
+      })
+    ),
+  }));
+
+  activities =
+    templateProject.assumptionsAndActivities
+      .filter((item) => item.type === "ACTIVITY")
+      .map((item) => ({
+        id: item.id,
+        hierarchyLevel: "ACTIVITY",
+        text: item.text,
+      }));
+
+  assumptions =
+    templateProject.assumptionsAndActivities
+      .filter((item) => item.type === "ASSUMPTION")
+      .map((item) => ({
+        id: item.id,
+        text: item.text,
+      }));
+
+  stakeholders = templateProject.stakeholders.map(
+    (stakeholder) => ({
+      id: stakeholder.id,
+      name: stakeholder.name,
+      role: stakeholder.role,
+      interest: stakeholder.interest,
+      stakeholderType:
+        stakeholder.stakeholderType,
+      engagementStrategy:
+        stakeholder.engagementStrategy,
+      hierarchyLevel:
+        stakeholder.hierarchyLevel,
+    })
+  );
+
+  savedNodes =
+    templateProject.diagramNodes ?? [];
+
+  savedEdges =
+    templateProject.diagramEdges ?? [];
+} else {
+  const [
+    impactRes,
+    riskRes,
+    activityRes,
+    assumptionRes,
+    nodePosRes,
+    edgeRes,
+    stakeholderRes,
+  ] = await Promise.all([
+    fetch(
+      `/api/impact-rows/${projectId}`,
+      {
+        signal: controller.signal,
+        credentials: "include",
+      }
+    ),
+    fetch(
+      `/api/risks/project/${projectId}`,
+      {
+        signal: controller.signal,
+        credentials: "include",
+      }
+    ),
+    fetch(
+      `/api/activities/project/${projectId}`,
+      {
+        signal: controller.signal,
+        credentials: "include",
+      }
+    ),
+    fetch(
+      `/api/assumptions/project/${projectId}`,
+      {
+        signal: controller.signal,
+        credentials: "include",
+      }
+    ),
+    fetch(
+      `/api/diagram-nodes/${projectId}`,
+      {
+        signal: controller.signal,
+        credentials: "include",
+      }
+    ),
+    fetch(
+      `/api/diagram-edges/${projectId}`,
+      {
+        signal: controller.signal,
+        credentials: "include",
+      }
+    ),
+    fetch(
+      `/api/stakeholders/${projectId}`,
+      {
+        signal: controller.signal,
+        credentials: "include",
+      }
+    ),
+  ]);
+
+  if (!impactRes.ok) {
+    throw new Error("Failed to fetch impact rows");
+  }
+
+  if (!riskRes.ok) {
+    throw new Error("Failed to fetch risks");
+  }
+
+  if (!activityRes.ok) {
+    throw new Error("Failed to fetch activities");
+  }
+
+  if (!assumptionRes.ok) {
+    throw new Error("Failed to fetch assumptions");
+  }
+
+  if (!nodePosRes.ok) {
+    throw new Error("Failed to fetch nodes");
+  }
+
+  if (!edgeRes.ok) {
+    throw new Error("Failed to fetch edges");
+  }
+
+  if (!stakeholderRes.ok) {
+    throw new Error(
+      "Failed to fetch stakeholders"
+    );
+  }
+
+  impactRows = await impactRes.json();
+  risks = await riskRes.json();
+  activities = await activityRes.json();
+  assumptions = await assumptionRes.json();
+  savedNodes = await nodePosRes.json();
+  savedEdges = await edgeRes.json();
+  stakeholders = await stakeholderRes.json();
+}
         const nodeList: Node[] = [];
         
 let autoY = {
@@ -752,7 +887,11 @@ if (shouldRegenerate) {
     fetchAllData();
 
 
-  }, [projectId]);
+  }, [
+  projectId,
+  readOnly,
+  shouldRegenerate,
+]);
 
 const handleNodesChange: OnNodesChange = (changes) => {
   onNodesChange(changes); // update state only
@@ -779,7 +918,7 @@ const handleNodesChange: OnNodesChange = (changes) => {
 //   return () => clearTimeout(timeout);
 // }, [nodes, projectId]);
 useEffect(() => {
-  if (!projectId || nodes.length === 0 || isDownloadOnlyMode) return;
+  if (!projectId || nodes.length === 0 || isDownloadOnlyMode || readOnly) return;
 
   const timeout = setTimeout(() => {
     const updated = extractDiagramNodeData(nodes);
@@ -800,6 +939,7 @@ useEffect(() => {
   return () => clearTimeout(timeout);
 }, [nodes, projectId, isDownloadOnlyMode]);
 const handleEdgesChange = (changes: any) => {
+  if (readOnly) return;
   const updatedEdges = applyEdgeChanges(changes, edges);
   setEdges(updatedEdges);
 
@@ -820,6 +960,7 @@ const handleEdgesChange = (changes: any) => {
 
 const onConnect = useCallback(
   (params: any) => {
+    if (readOnly) return;
     const sourceNode = nodes.find((n) => n.id === params.source);
     const targetNode = nodes.find((n) => n.id === params.target);
     if (!sourceNode || !targetNode) return;
@@ -859,7 +1000,7 @@ const onConnect = useCallback(
       credentials: "include",
     }).catch((err) => console.error("Edge save error:", err));
   },
-  [edges, nodes, projectId]
+  [edges, nodes, projectId, readOnly]
 );
 
 
@@ -868,6 +1009,7 @@ const [isDrawingArrow, setIsDrawingArrow] = useState(false);
 const [arrowSource, setArrowSource] = useState<string | null>(null);
  const handleNodeClick = useCallback(
   (event: React.MouseEvent, node: Node) => {
+    if (readOnly) return;
     if (!isDrawingArrow) return;
 
     if (!arrowSource) {
@@ -916,7 +1058,7 @@ const newEdge: Edge = {
       });
     }
   },
-  [isDrawingArrow, arrowSource, edges, nodes, projectId]
+  [isDrawingArrow, arrowSource, edges, nodes, projectId, readOnly]
 );
 useEffect(() => {
   if (!router.isReady) return;
@@ -953,6 +1095,7 @@ useEffect(() => {
   loading,
   nodes,
   projectIdStr,
+  readOnly
 ]);
   if (loading) return <p>Loading diagram...</p>;
 

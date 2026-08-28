@@ -4,7 +4,10 @@ import { useRouter } from 'next/router';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import styles from '../../../styles/matrix.module.css';
-
+import {
+  templateProject,
+  isTemplateProject,
+} from "../../../data/templateProject";
 interface SDGTarget {
   id: string;
   code: string;
@@ -41,7 +44,7 @@ export default function MatrixPage() {
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const projectIdStr =
   router.isReady && typeof projectId === "string" ? projectId : null;
-
+const readOnly = isTemplateProject(projectIdStr);
   const [targets, setTargets] = useState<SDGTarget[]>([]);
   const [matrix, setMatrix] = useState<{ [key: string]: MatrixEntry }>({});
 
@@ -222,7 +225,7 @@ const exportMatrixAsPDF = async () => {
 };
 useEffect(() => {
   if (!router.isReady || !projectIdStr) return;
-
+if (readOnly) return;
   (async () => {
     const res = await fetch(`/api/projects/${projectIdStr}/edit/start`, {
       method: "POST",
@@ -241,10 +244,10 @@ useEffect(() => {
       router.push("/dashboard");
     }
   })();
-}, [router.isReady, projectIdStr, router]);
+}, [router.isReady, projectIdStr, router, readOnly]);
 useEffect(() => {
   if (!router.isReady || !projectIdStr) return;
-
+if (readOnly) return;
   const interval = setInterval(() => {
     fetch(`/api/projects/${projectIdStr}/edit/ping`, {
       method: "POST",
@@ -253,10 +256,10 @@ useEffect(() => {
   }, 5_000);
 
   return () => clearInterval(interval);
-}, [router.isReady, projectIdStr]);
+}, [router.isReady, projectIdStr, readOnly]);
 useEffect(() => {
   if (!router.isReady || !projectIdStr) return;
-
+if (readOnly) return;
   const stop = () => {
     fetch(`/api/projects/${projectIdStr}/edit/stop`, {
       method: "POST",
@@ -277,7 +280,7 @@ useEffect(() => {
     router.events.off("routeChangeStart", onRouteChangeStart);
     window.removeEventListener("beforeunload", stop);
   };
-}, [router.isReady, projectIdStr,  router.events]);
+}, [router.isReady, projectIdStr,  router.events, readOnly]);
 
   useEffect(() => {
 //     if (!process.env.NEXT_PUBLIC_API_BASE) {
@@ -286,7 +289,48 @@ useEffect(() => {
 // }
 
     if (!projectId || typeof projectId !== 'string') return;
+if (readOnly) {
+  const sortedTargets = [
+    ...templateProject.templateSdgTargets,
+  ].sort((a, b) => {
+    const parseCode = (code: string) => {
+      const [major, minor = "0"] = code.split(".");
 
+      const minorValue =
+        minor === "a"
+          ? 100
+          : Number.isNaN(Number(minor))
+            ? 999
+            : Number(minor);
+
+      return [Number(major), minorValue];
+    };
+
+    const [aMajor, aMinor] = parseCode(a.code);
+    const [bMajor, bMinor] = parseCode(b.code);
+
+    return aMajor !== bMajor
+      ? aMajor - bMajor
+      : aMinor - bMinor;
+  });
+
+  const templateMatrix: {
+    [key: string]: MatrixEntry;
+  } = {};
+
+  templateProject.matrixEntries.forEach((entry) => {
+    const key =
+      `${entry.sourceSdgTargetId}_${entry.targetSdgTargetId}`;
+
+    templateMatrix[key] = entry;
+  });
+
+  setTargets(sortedTargets);
+  setMatrix(templateMatrix);
+  setLoading(false);
+
+  return;
+}
 
 // const fetchTargets = async () => {
 //   try {
@@ -377,7 +421,7 @@ const fetchMatrix = async () => {
       });
       setTargets(sortedTargets);
     }).finally(() => setLoading(false));
-  }, [projectId]);
+  }, [projectId, readOnly]);
 
 useEffect(() => {
   if (targets.length === 0 || Object.keys(matrix).length === 0) return;
@@ -397,6 +441,7 @@ useEffect(() => {
 }, [targets]);
 
 const updateEntry = async (sourceId: string, targetId: string, score: number, rationale?: string) => {
+  if (readOnly) return;
   const key = `${sourceId}_${targetId}`;
   const updated = {
     ...matrix,
@@ -677,7 +722,7 @@ Refer to the <a href="/user-guide" target="_blank" rel="noopener noreferrer">
     pointerEvents: isDiagonal ? 'none' : 'auto',
     opacity: isDiagonal ? 0.6 : 1,
     position: "relative",
-    cursor: isDiagonal ? "default" : "pointer",
+    cursor: isDiagonal || readOnly ? "default" : "pointer",
   }}
 
   onMouseEnter={(e) => {
@@ -724,15 +769,20 @@ Refer to the <a href="/user-guide" target="_blank" rel="noopener noreferrer">
     if (popup) popup.classList.remove(styles.showPopup);
   }}
 
-  onClick={() =>
-    !isDiagonal &&
-    openModal(source, target, entry || {
+onClick={() => {
+  if (readOnly || isDiagonal) return;
+
+  openModal(
+    source,
+    target,
+    entry || {
       sourceSdgTargetId: source.id,
       targetSdgTargetId: target.id,
       score: 0,
-      rationale: '',
-    })
-  }
+      rationale: "",
+    }
+  );
+}}
 >
   <div style={{ visibility: "hidden" }}>{score}</div>
 

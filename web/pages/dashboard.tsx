@@ -4,7 +4,10 @@ import styles from "../styles/dashboard.module.css";
 import "nice-forms.css";
 import CollaboratorPicker from "../components/CollaboratorPicker";
 import type { GetServerSideProps } from "next";
-
+import {
+  templateProject,
+  TEMPLATE_PROJECT_ID,
+} from "../data/templateProject";
 export const getServerSideProps: GetServerSideProps = async (ctx) => {
   const cookie = ctx.req.headers.cookie || "";
   const host = ctx.req.headers.host || "";
@@ -234,6 +237,10 @@ useEffect(() => {
 }, [user]);
 
 const openProject = async (projectId: string) => {
+    if (projectId === TEMPLATE_PROJECT_ID) {
+    router.push(`/project/${TEMPLATE_PROJECT_ID}`);
+    return;
+  }
   const res = await fetch(
     `/api/projects/${projectId}/edit/start`,
     {
@@ -373,12 +380,80 @@ if (!user) return null;
   </tr>
 </thead>
 
-  <tbody>
+<tbody>
+
+  {/* ===== PINNED READ-ONLY TEMPLATE PROJECT ===== */}
+  <tr>
+    <td className={styles.nameCell}>
+      <span className={styles.avatar}>EX</span>
+
+      <button
+        type="button"
+        className={styles.projectLink}
+        onClick={() => openProject(TEMPLATE_PROJECT_ID)}
+        style={{
+          background: "none",
+          border: "none",
+          padding: 0,
+          cursor: "pointer",
+          textDecoration: "underline",
+          color: "#111827",
+          textAlign: "left",
+        }}
+      >
+        {templateProject.name}
+      </button>
+
+      <span
+        style={{
+          marginLeft: "8px",
+          fontSize: "12px",
+          fontWeight: 600,
+          background: "#eef2ff",
+          color: "#3730a3",
+          padding: "3px 8px",
+          borderRadius: "999px",
+        }}
+      >
+        Template
+      </span>
+    </td>
+
+    <td>
+      <span style={{ color: "#6b7280" }}>All users</span>
+    </td>
+
+    <td>
+      <span style={{ color: "#6b7280" }}>OQI</span>
+    </td>
+
+    <td>
+      <span
+        style={{
+          color: "#6b7280",
+          fontWeight: 500,
+        }}
+      >
+        Read only
+      </span>
+    </td>
+
+    <td>
+      <span style={{ color: "#9ca3af" }}>—</span>
+    </td>
+
+    <td>
+      {/* No edit/delete/export menu for template */}
+    </td>
+  </tr>
+
+  {/* ===== NORMAL USER PROJECTS ===== */}
+
   {projects.length === 0 ? (
     <tr>
       <td colSpan={6}>
         <div className={styles.emptyState}>
-          No projects yet — create one above.
+          No personal projects yet — create one above.
         </div>
       </td>
     </tr>

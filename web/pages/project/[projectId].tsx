@@ -7,7 +7,11 @@ import SDGDropdown from '../../components/SDGDropdown';
 import HierarchyDropdown from '../../components/HierarchyDropdown';
 import DOMPurify from 'dompurify'; 
 import * as XLSX from 'xlsx';
-
+import {
+  templateProject,
+  TEMPLATE_PROJECT_ID,
+  isTemplateProject,
+} from "../../data/templateProject";
 function sanitizeInput(value: string): string {
   return value
     .trim()
@@ -83,6 +87,7 @@ export default function ProjectDetailPage() {
   const isInvalidId = !projectId || typeof projectId !== "string";
 const projectIdStr =
   router.isReady && typeof projectId === "string" ? projectId : null;
+  const readOnly = isTemplateProject(projectIdStr);
   const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 // if (!projectId || typeof projectId !== "string") {
@@ -92,7 +97,9 @@ const projectIdStr =
 useEffect(() => {
   // if (!projectId || typeof projectId !== "string") return;
 if (!router.isReady || !projectIdStr) return;
-
+  if (readOnly) {
+    return;
+  }
   (async () => {
     // const res = await fetch(`${API_BASE}/api/projects/${projectId}/edit/start`, {
     const res = await fetch(`/api/projects/${projectIdStr}/edit/start`, {
@@ -124,7 +131,9 @@ if (!router.isReady || !projectIdStr) return;
 useEffect(() => {
   // if (!projectId || typeof projectId !== "string") return;
 if (!router.isReady || !projectIdStr) return;
-
+  if (readOnly) {
+    return;
+  }
   const interval = setInterval(() => {
     // fetch(`${API_BASE}/api/projects/${projectId}/edit/ping`, {
     fetch(`/api/projects/${projectIdStr}/edit/ping`, {
@@ -164,7 +173,9 @@ if (!router.isReady || !projectIdStr) return;
 
 useEffect(() => {
   if (!router.isReady || !projectIdStr) return;
-
+  if (readOnly) {
+    return;
+  }
   const stop = () => {
     fetch(`/api/projects/${projectIdStr}/edit/stop`, {
       method: "POST",
@@ -216,6 +227,34 @@ const [risksLoaded, setRisksLoaded] = useState(false);
 const [aaLoaded, setAaLoaded] = useState(false);
 const [stakeLoaded, setStakeLoaded] = useState(false);
 const [downloadPreviousDiagramPdf, setDownloadPreviousDiagramPdf] = useState(true);
+const loadTemplateProject = () => {
+  setImpactRows(templateProject.impactRows ?? []);
+  setRisks(templateProject.risks ?? []);
+
+  setAssumptionsAndActivities(
+    templateProject.assumptionsAndActivities ?? []
+  );
+
+  setStakeholders(templateProject.stakeholders ?? []);
+  setSelectedSDGs(templateProject.selectedSDGs ?? {});
+  setSdgTargets(templateProject.sdgTargets ?? {});
+  setFreeSdgRows(templateProject.freeSdgRows ?? []);
+
+  setRowsLoaded(true);
+  setRisksLoaded(true);
+  setAaLoaded(true);
+  setStakeLoaded(true);
+
+  setError("");
+  setLoading(false);
+};
+useEffect(() => {
+  if (!router.isReady || !projectIdStr) return;
+
+  if (!readOnly) return;
+
+  loadTemplateProject();
+}, [router.isReady, projectIdStr]);
 useEffect(() => {
   if (!router.isReady || !projectIdStr) return;
 
@@ -269,10 +308,10 @@ const buildSnapshot = () => {
       engagementStrategy: s.engagementStrategy ?? "",
       hierarchyLevel: s.hierarchyLevel,
     })),
-        freeSdgRows: freeSdgRows.map((row) => ({
+freeSdgRows: (freeSdgRows ?? []).map((row) => ({
   id: row.id ?? null,
   sdgId: row.sdgId,
-  sdgTargetIds: [...(row.sdgTargetIds || [])].sort(),
+  sdgTargetIds: [...(row.sdgTargetIds ?? [])].sort(),
 })),
   };
 };
@@ -428,7 +467,7 @@ useEffect(() => {
 }, [editingField]);
 useEffect(() => {
   if (!router.isReady || !projectIdStr) return;
-
+ if (readOnly) return;
   const fetchFreeSdgTargets = async () => {
     try {
       const res = await fetch(`${API_BASE}/api/project-sdg-targets/${projectIdStr}`, {
@@ -471,7 +510,7 @@ useEffect(() => {
 // return;
 // }
 if (!router.isReady || !projectIdStr) return;
-
+ if (readOnly) return;
 const controller = new AbortController();
   const fetchStakeholders = async () => {
     try {
@@ -515,6 +554,7 @@ const updateStakeholderField = (
 };
 
 const addStakeholder = () => {
+  if (readOnly) return;
   setStakeholders(prev => [
     ...prev,
     {
@@ -529,6 +569,7 @@ const addStakeholder = () => {
 };
 
 const deleteStakeholder = async (index: number) => {
+  if (readOnly) return;
   const s = stakeholders[index];
   if (s.id) {
     await fetch(`/api/stakeholders/${s.id}`, {
@@ -547,7 +588,7 @@ const deleteStakeholder = async (index: number) => {
 // return;
 // }
 if (!router.isReady || !projectIdStr) return;
-
+ if (readOnly) return;
 const controller = new AbortController();
     const fetchRows = async () => {
 
@@ -603,7 +644,7 @@ useEffect(() => {
 // return;
 // }
 if (!router.isReady || !projectIdStr) return;
-
+ if (readOnly) return;
 const controller = new AbortController();
 
 const fetchRisks = async () => {
@@ -641,7 +682,7 @@ const fetchRisks = async () => {
 
   fetchRisks();
   return () => controller.abort();
-}, [router.isReady, projectIdStr]);
+}, [router.isReady, projectIdStr, readOnly]);
 
 const fetchAssumptionsAndActivities = async () => {
   try {
@@ -683,15 +724,20 @@ useEffect(() => {
 // return;
 // }
 if (!router.isReady || !projectIdStr) return;
-
+ if (readOnly) return;
 const controller = new AbortController();
   fetchAssumptionsAndActivities();
   return () => controller.abort();
-}, [router.isReady, projectIdStr]);
+}, [router.isReady, projectIdStr, readOnly]);
 
 
 
   useEffect(() => {
+      if (readOnly) {
+    setAllSDGs(templateProject.templateSdgs);
+    setAllTargets(templateProject.templateSdgTargets);
+    return;
+  }
     const fetchTargets = async () => {
       try {
         const res = await fetch(`/api/sdg-targets`,{credentials: 'include',});
@@ -724,7 +770,7 @@ const controller = new AbortController();
 
     fetchTargets();
     fetchSDGs();
-  }, []);
+  }, [readOnly]);
 
   const handleRowChange = (index: number, field: keyof ImpactRow, value: string) => {
     const newRows = [...impactRows];
@@ -745,6 +791,7 @@ const deleteAssumptionOrActivity = async (index: number) => {
 };
 
   const addRow = () => {
+    if (readOnly) return;
     const newId = `temp-${Date.now()}`;
     setImpactRows((prev) => [
       ...prev,
@@ -763,6 +810,7 @@ const deleteAssumptionOrActivity = async (index: number) => {
   };
 
   const deleteRow = async (index: number) => {
+    if (readOnly) return;
     const row = impactRows[index];
     if (row.id && !row.id.startsWith('temp-')) {
       await fetch(`/api/impact-rows/${row.id}`, {
@@ -779,6 +827,7 @@ const deleteAssumptionOrActivity = async (index: number) => {
     setSdgTargets((prev) => ({ ...prev, [rowId]: newIds }));
   };
 const addFreeSdgRow = () => {
+  if (readOnly) return;
   setFreeSdgRows((prev) => [
     ...prev,
     {
@@ -790,6 +839,7 @@ const addFreeSdgRow = () => {
 };
 
 const deleteFreeSdgRow = (index: number) => {
+  if (readOnly) return;
   setFreeSdgRows((prev) => prev.filter((_, i) => i !== index));
 };
 
@@ -815,7 +865,11 @@ const updateFreeSdgTargets = (index: number, targetIds: string[]) => {
     return updated;
   });
 };
+
 const saveAll = async (validateForDiagram: boolean = false) => {
+  if (readOnly) {
+  return true;
+}
 // if (validateForDiagram) {
 //   const missingRequired = impactRows.some((row) => {
 //     const rowId = row.id || '';
@@ -1190,6 +1244,7 @@ const exportAllToExcel = () => {
   URL.revokeObjectURL(url);
 };
 const addRisk = () => {
+  if (readOnly) return;
   setRisks(prev => [
     ...prev,
     {
@@ -1221,6 +1276,7 @@ const handleRiskChange = (
 
 
 const deleteRisk = async (index: number) => {
+  if (readOnly) return;
   const r = risks[index]
   if (r.id) {
     await fetch(`/api/risks/${r.id}`, {
@@ -1584,9 +1640,10 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
 </td>
 
               <td>
+                {!readOnly && (
                 <button className={styles.iconButton} onClick={() => deleteRow(row.originalIndex)}>
                   ×
-                </button>
+                </button> )}
               </td>
             </tr>
           ))}
@@ -1594,7 +1651,8 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
       </table>
     </div>
     <div className={styles.tableActions}>
-<button
+{!readOnly && (
+  <button
   title="Add Row"
   className={styles.addCircleButton}
   onClick={addRow} 
@@ -1615,7 +1673,7 @@ Please refer to the full <a href="/user-guide" target="_blank" rel="noopener nor
     <path d="M12 16V8" stroke="#111730" strokeWidth="1.5" />
   </svg>
 </button>
-
+)}
     </div>
     <hr className={styles.horizontalDivider} />
 
@@ -1859,6 +1917,7 @@ onChange={(e) => {
             </td>
 
             <td>
+              {!readOnly && (
               <button
                 className={styles.iconButton}
                 onClick={() => {
@@ -1870,7 +1929,7 @@ onChange={(e) => {
                 }}
               >
                 ×
-              </button>
+              </button>)}
             </td>
           </tr>
         ))}
@@ -2597,10 +2656,11 @@ Objective level<span style={{ color: "#ffffffff" }}></span>
   </svg>
 
 </button>
+{!readOnly && (
   <button className="actionIcon" title="Export as Excel"
     onClick={exportAllToExcel}>
     <i className="uil uil-import"></i>
-  </button>
+  </button> )}
 </div>
 
     
@@ -2768,6 +2828,7 @@ Objective level<span style={{ color: "#ffffffff" }}></span>
       justifyContent: "flex-end",
     }}
   >
+    {!readOnly && (
     <button
       className="nice-button"
       style={{
@@ -2794,7 +2855,7 @@ Objective level<span style={{ color: "#ffffffff" }}></span>
     >
       Save & Generate New Diagram
     </button>
-
+    )}
     <button
       className="nice-button"
       style={{
